@@ -305,6 +305,168 @@ GA 不沙箱 Agent，而是赋予 LLM 真实系统级控制：真实浏览器（
 | **企业支持** | 无官方企业版 | ✅ Anthropic 官方 | CC 有企业支持渠道 |
 | **编程任务完成率** | 通用场景优 | 软件工程场景优 | 各有擅长领域 |
 
+### 6.0 可视化对比
+
+#### 6.0.1 战略定位象限
+
+```mermaid
+quadrantChart
+    title GA vs Claude Code: 战略定位
+    x-axis "工具辅助性" --> "自主智能性"
+    y-axis "通用领域" --> "软件工程领域"
+    quadrant-1 "通用自主 Agent"
+    quadrant-2 "工程专用助手"
+    quadrant-3 "受限工具"
+    quadrant-4 "领域通用工具"
+    "GenericAgent": [0.78, 0.72]
+    "Claude Code": [0.35, 0.85]
+    "Cursor/GitHub Copilot": [0.18, 0.78]
+    "AutoGPT": [0.82, 0.35]
+```
+
+#### 6.0.2 能力雷达对比
+
+```mermaid
+flowchart LR
+    subgraph GA["🧬 GenericAgent 优势区"]
+        G1["✅ 真实浏览器控制"]
+        G2["✅ 自进化技能树"]
+        G3["✅ 多模型支持"]
+        G4["✅ 手机/ADB控制"]
+        G5["✅ Token效率×6"]
+        G6["✅ 极简可自举"]
+    end
+
+    subgraph CC["⚡ Claude Code 优势区"]
+        C1["✅ 结构化代码编辑"]
+        C2["✅ LSP语法感知"]
+        C3["✅ Git/PR工作流"]
+        C4["✅ IDE深度集成"]
+        C5["✅ 沙箱安全机制"]
+        C6["✅ 企业级支持"]
+    end
+
+    subgraph BOTH["🔀 共同覆盖区"]
+        B1["文件读写"]
+        B2["Bash终端"]
+        B3["ReAct循环"]
+        B4["工具调用框架"]
+    end
+
+    G1 --- G2 --- G3 --- G4 --- G5 --- G6
+    C1 --- C2 --- C3 --- C4 --- C5 --- C6
+    B1 --- B2 --- B3 --- B4
+```
+
+#### 6.0.3 核心差距：软件工程能力堆栈
+
+```mermaid
+flowchart TD
+    subgraph CC["Claude Code 工程能力栈"]
+        direction TB
+        CC_L1["🏗️ IDE集成层<br/>VS Code / JetBrains 插件"]
+        CC_L2["⚙️ 工程命令层<br/> /edit /review /commit /test /lint"]
+        CC_L3["🔧 代码智能层<br/>LSP诊断 / 语法树 / 重构"]
+        CC_L4["📂 文件操作层<br/>结构化Read/Edit/Write + diff"]
+        CC_L5["🔐 沙箱安全层<br/>权限分级 / 路径白名单"]
+    end
+
+    subgraph GA["GenericAgent 对应能力"]
+        direction TB
+        GA_L1["❌ 无IDE集成"]
+        GA_L2["❌ 无专用工程命令<br/>需code_run自行实现"]
+        GA_L3["❌ 无语法感知<br/>纯文本处理"]
+        GA_L4["⚠️ file_patch字符串模糊匹配<br/>可能误匹配"]
+        GA_L5["❌ 无沙箱<br/>直接系统控制"]
+    end
+
+    CC_L1 --- GA_L1
+    CC_L2 --- GA_L2
+    CC_L3 --- GA_L3
+    CC_L4 --- GA_L4
+    CC_L5 --- GA_L5
+
+    style CC fill:#e3f2fd,stroke:#1565c0
+    style GA fill:#fff3e0,stroke:#e65100
+```
+
+#### 6.0.4 优势互补映射
+
+```mermaid
+flowchart LR
+    subgraph CC_GIVE["Claude Code → GA 可借鉴"]
+        CG1["📝 结构化文件编辑<br/>Read/Edit/Write + 精确diff"]
+        CG2["🔒 沙箱安全机制<br/>权限分级 + 路径控制"]
+        CG3["⌨️ 工程化CLI命令<br/>/review /commit /test"]
+    end
+
+    subgraph GA_GIVE["GA → Claude Code 可借鉴"]
+        GG1["🧠 跨会话记忆进化<br/>L0-L4分层记忆系统"]
+        GG2["🌐 真实浏览器控制<br/>TMWebdriver + session保留"]
+        GG3["🎯 30K预算哲学<br/>信息密度最大化"]
+        GG4["🛠️ 最小工具集设计<br/>降低决策成本"]
+    end
+
+    CC_GIVE <--> GA_GIVE
+
+    style CC_GIVE fill:#e8f5e9,stroke:#2e7d32
+    style GA_GIVE fill:#fce4ec,stroke:#c62828
+```
+
+#### 6.0.5 Token 效率对比
+
+```mermaid
+flowchart LR
+    subgraph TOKEN["💰 Token消耗对比 (9轮重复任务)"]
+        direction TB
+        T1["GenericAgent 第1轮<br/>222K tokens"]
+        T2["GenericAgent 第9轮<br/>23K tokens"]
+        T3["Claude Code 估算<br/>~800K tokens"]
+        T4["OpenClaw 估算<br/>~1.43M tokens"]
+    end
+
+    T1 -->|"↓89.6%"| T2
+    T1 -.->|"GA vs CC"| T3
+    T2 -.->|"GA vs OpenClaw"| T4
+
+    style T1 fill:#fff3e0
+    style T2 fill:#e8f5e9
+    style T3 fill:#ffcdd2
+    style T4 fill:#ffcdd2
+```
+
+#### 6.0.6 场景适配地图
+
+```mermaid
+graph TB
+    CENTER["🎯 哪个框架适合你的场景?"]
+
+    subgraph GA_SCENES["选择 GenericAgent 当..."]
+        GA_S1["你需要自动操作真实浏览器<br/>(登录网站 / 通过CAPTCHA)"]
+        GA_S2["你需要跨会话记忆进化<br/>越用越聪明"]
+        GA_S3["你需要控制手机(ADB)"]
+        GA_S4["你需要低Token成本<br/>处理大量重复任务"]
+        GA_S5["你需要桌面自动化<br/>OCR / 键鼠模拟"]
+    end
+
+    subgraph CC_SCENES["选择 Claude Code 当..."]
+        CC_S1["你每天写代码<br/>需要语法感知编辑"]
+        CC_S2["你需要完整的Git工作流<br/>commit / PR / review"]
+        CC_S3["你需要IDE集成<br/>VS Code / JetBrains"]
+        CC_S4["你需要企业级安全<br/>沙箱保护 / 权限控制"]
+        CC_S5["你需要工程团队协作<br/>CI/CD / 代码审查"]
+    end
+
+    CENTER --> GA_SCENES
+    CENTER --> CC_SCENES
+
+    style CENTER fill:#f3e5f5,stroke:#7b1fa2,stroke-width:3px
+    style GA_SCENES fill:#e8f5e9,stroke:#2e7d32
+    style CC_SCENES fill:#e3f2fd,stroke:#1565c0
+```
+
+---
+
 ### 6.1 核心差距：软件工程深度
 
 Claude Code 在以下方面对软件工程场景做了深度优化，这是 GA 不具备的：
