@@ -29,7 +29,7 @@
   ---                                                                                                                                                     
 ### 核心发现：Q/K Concentration（Q/K 聚集性）                                                                                                           
                                                                                                                                                           
-  观察                                                                                                                                                  
+  #### 观察                                                                                                                                                  
                                                                                                                                                           
   在 pre-RoPE 空间（即施加 RoPE 旋转之前），Q 和 K 向量在大部分 attention head                                                                            
   中高度集中在固定的非零中心附近。这种聚集性跨位置、跨上下文、跨模型架构都稳定存在。                                                                      
@@ -53,10 +53,10 @@
                                                                                                                                                         
   logit(Δ) ≈ Σ_f ||E[q_f]||·||E[k_f]||·cos(ω_f·Δ + φ_f)                                                                                                   
                                                                                                                                                           
-  这是一个只与 Q-K 距离 Δ 有关的三角级数（trigonometric series）。不同 head 的 Q/K 中心决定了不同的系数，从而产生不同的"attention vs.                     
-  距离"曲线——有的偏好近距离（local attention），有的偏好远距离（attention sinks）。                                                                       
+  这是一个只与 Q-K 距离 Δ 有关的三角级数（trigonometric series）。不同 head 的 Q/K 中心决定了不同的系数，从而产生不同的
+  "attention vs 距离"曲线——有的偏好近距离（local attention），有的偏好远距离（attention sinks）。                                                                       
                                                                                                                                                           
-  验证                                                                                                                                                    
+  #### 验证                                                                                                                                                    
    
   论文用三角级数从 Q/K 中心预测 attention logit，与实际的 attention logit 计算 Pearson 相关系数，在 Qwen3-8B 上平均 r > 0.5，部分 head 达到               
   0.72-0.9。这证明 attention 模式确实可以从中心向量预测。                                                                                               
