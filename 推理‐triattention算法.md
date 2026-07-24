@@ -12,8 +12,11 @@
 
 
 ## triattention
+
 论文地址：https://arxiv.org/pdf/2604.04921
+
 论文核心是提出一种新的 KV cache 压缩方法，针对长推理场景下 KV cache 内存爆炸的问题。
+
 ---                                                                                                                                                     
 ### 核心问题                                                                                                                                          
                                                                                                                                                           
