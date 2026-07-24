@@ -10,6 +10,16 @@
 
 <img alt="image" src="https://github.com/user-attachments/assets/23952962-02f3-40e2-bd7c-5438b5fa2170" />
 
+## MQA GQA 和 MLA
+
+MQA（多查询注意力，Multi-Query Attention）是一种大语言模型中优化Transformer解码速度的重要技术。它通过让所有的查询头（Query Heads）共享唯一的一组键（Key）和值（Value）头，大幅减少了KV Cache显存占用并提升了推理速度，但是共享 K/V 可能会带来微小的模型精度或表达能力损失。
+......
+
+GQA（Grouped-Query Attention，分组查询注意力）是一种介于多头注意力（MHA）和多查询注意力（MQA）之间的注意力机制，其核心是通过将查询头（Query heads）分组并共享键值头（KV heads）来大幅减少推理时的显存带宽压力，同时保持接近MHA的模型精度。
+......
+
+Multi-Head Latent Attention (MLA) 是 DeepSeek-V3模型中用于高效推理的核心注意力机制。MLA 通过低秩联合压缩技术减少了推理时的键值（KV）缓存，从而在保持性能的同时显著降低了内存占用。
+......
 
 ## triattention
 
