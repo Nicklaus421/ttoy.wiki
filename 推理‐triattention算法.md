@@ -98,7 +98,8 @@ Multi-Head Latent Attention (MLA) 是 DeepSeek-V3模型中用于高效推理的�
   自适应融合：S(k, Δ) = S_trig(k, Δ) + S_norm(k)                                                                                                          
                                                                                                                                                           
   多偏移聚合：由于未来 query 的位置未知，在多个未来偏移 D = {1, 2, 4, ..., 2^16} 上计算平均值：                                                           
-  S̃(k) = (1/|D|) Σ_{δ∈D} S(k, Δ+δ)                                                                                                                        
+  S̃(k) = (1/|D|) Σ_{δ∈D} S(k, Δ+δ)    
+  为了确保跨距离尺度的均衡覆盖，我们以对数间隔距离 ∆ ∈ {1, 2, 4, 8, 16, . . .} 进行采样。这可以防止附近的距离（很多）主导相关性，并确保充分表示远程注意力模式。                                                                                                                    
                                                                                                                                                           
 #### KV Cache 剪枝                                                                                                                                        
                                                                                                                                                           
@@ -135,7 +136,7 @@ Multi-Head Latent Attention (MLA) 是 DeepSeek-V3模型中用于高效推理的�
                                                                                                                                                           
                                                                         
   │          │    Full Attention     │              TriAttention              │                                                                           
-  ├──────────┼───────────────────────┼────────────────────────────────────────┤                                                                           
+  | -- | -- | -- |                                                                 
   │ 复杂度   │ O(n²) 计算, O(n) 内存 │ O(n) 内存（压缩后）, O(n) scoring 开销 │      
   │ KV 存储  │ 所有 token            │ top-B 个（B << n）                     │                                                                             
   │ 准确率   │ 上界                  │ 接近匹配（长推理场景）                 │                                                                                 
@@ -144,7 +145,7 @@ Multi-Head Latent Attention (MLA) 是 DeepSeek-V3模型中用于高效推理的�
   vs. 现有 Sparse Attention 方法                                                                                                                          
                                                                                                                                                 
   │         方法          │                 核心思想                  │                 关键局限                   │                                         
-  ├──────────────────────┼──────────────────────────────────────────┼───────────────────────────────────────────┤                                         
+  | -- | -- | -- |                                        
   │ StreamingLLM         │ 保留 sink tokens + sliding window         │ 固定规则，不依赖内容                         │ 
   │ H2O                  │ 累积历史 attention score 找 heavy-hitter   │ post-RoPE，观测窗口小                       │                                         
   │ SnapKV               │ 局部窗口内计算 attention 并聚合             │ post-RoPE，不稳定                           │                                         
