@@ -53,7 +53,7 @@ Multi-Head Latent Attention (MLA) 是 DeepSeek-V3模型中用于高效推理的�
                                                                                                                                                           
   数学推导：从聚集性到三角级数                                                                                                                            
                                                                                                                                                           
-  把 RoPE 用复数形式写出来，一个 frequency band f 上的 attention logit 是：                                                                               
+  把 RoPE 用复数形式写出来，一个 frequency band f 上的softmax之前 attention logit 是：                                                                               
                                                                                                                                                         
   logit(q, k) = Σ_f ||qf||·||kf||·cos(ω_f·Δ + φ_f)                                                                                                        
                                                                                                                                                           
@@ -64,14 +64,19 @@ Multi-Head Latent Attention (MLA) 是 DeepSeek-V3模型中用于高效推理的�
   logit(Δ) ≈ Σ_f ||E[q_f]||·||E[k_f]||·cos(ω_f·Δ + φ_f)                                                                                                   
                                                                                                                                                           
   这是一个只与 Q-K 距离 Δ 有关的三角级数（trigonometric series）。不同 head 的 Q/K 中心决定了不同的系数，从而产生不同的
-  "attention vs 距离"曲线——有的偏好近距离（local attention），有的偏好远距离（attention sinks）。                                                                       
+  "attention vs 距离"曲线——有的偏好近距离（local attention），有的偏好远距离（attention sinks）。 
+
+<img alt="image" src="https://github.com/user-attachments/assets/af3981f1-b995-4ab9-ba61-8bbfacd8600e" />
+
+<img alt="image" src="https://github.com/user-attachments/assets/85340941-6122-4695-a613-1504db820ee4" />
+                                                                      
                                                                                                                                                           
   #### 验证                                                                                                                                                    
    
-  论文用三角级数从 Q/K 中心预测 attention logit，与实际的 attention logit 计算 Pearson 相关系数，在 Qwen3-8B 上平均 r > 0.5，部分 head 达到               
-  0.72-0.9。这证明 attention 模式确实可以从中心向量预测。                                                                                               
+  论文用三角级数从 Q/K 中心预测 attention logit，与实际的 attention logit 计算 Pearson 相关系数，在三种不同架构（Qwen3、Qwen2.5、Llama3）的所有头部中，
+ r在分布中的峰值约为 0.6-0.9，平均 r > 0.5，部分 head 达到0.72-0.9。这证明 attention 模式确实可以从中心向量预测。                                                                                               
                                                                                                                                                           
-  ---                                                                                                                                                   
+  ---                                                                                                                                               
 ### TriAttention 方法
                        
   整体流程：离线校准 → scoring → 剪枝
@@ -102,8 +107,8 @@ Multi-Head Latent Attention (MLA) 是 DeepSeek-V3模型中用于高效推理的�
   为了确保跨距离尺度的均衡覆盖，我们以对数间隔距离 ∆ ∈ {1, 2, 4, 8, 16, . . .} 进行采样。这可以防止附近的距离（很多）主导相关性，并确保充分表示远程注意力模式。                                                                                                                    
                                                                                                                                                           
 #### KV Cache 剪枝                                                                                                                                        
-                                                                                                                                                          
-  - 每 128 token 触发一次剪枝                                                                                                                             
+  定义评分函数 ˜S(k) 后，对缓存中的每个键进行独立评分，并仅保留 top-B。                                                                                                                                                        
+  - 基于窗口的修剪：每 128 token 触发一次剪枝                                                                                                                             
   - 保留 top-B 个 key，驱逐其余                                                                                                                           
   - GQA 场景：对每个 KV head 共享的多个 query head 的分数做 z-score 归一化后取 max 聚合 
 
