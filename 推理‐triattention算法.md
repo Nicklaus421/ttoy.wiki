@@ -110,17 +110,13 @@ Multi-Head Latent Attention (MLA) 是 DeepSeek-V3模型中用于高效推理的�
   ---                                                                                                                                                     
 #### 实验结果                                                                                                                                            
                                                                                                                                                           
-  ┌────────────────────────┬────────────────┬──────────────┬────────────────────────────────────────────┐
-  │          指标          │ Full Attention │ TriAttention │                    提升                    │                                                 
-  ├────────────────────────┼────────────────┼──────────────┼────────────────────────────────────────────┤                                               
-  │ AIME25 准确率          │ 40.8%          │ 40.8% (匹配) │ 2.5× throughput 或 10.7× KV 内存 reduction │                                                 
-  ├────────────────────────┼────────────────┼──────────────┼────────────────────────────────────────────┤                                               
-  │ AIME25 (2048 budget)   │ —              │ 32.9%        │ R-KV 仅 17.5%                              │                                                 
-  ├────────────────────────┼────────────────┼──────────────┼────────────────────────────────────────────┤                                                 
-  │ MATH 500 (1024 budget) │ 69.6%          │ 68.4%        │ 6.3× throughput 提升                       │                                                 
-  ├────────────────────────┼────────────────┼──────────────┼────────────────────────────────────────────┤                                                 
-  │ AIME24 (2048 budget)   │ 57.1%          │ 42.1%        │ R-KV 仅 25.4%                              │                                               
-  └────────────────────────┴────────────────┴──────────────┴────────────────────────────────────────────┘                                                 
+
+  |          指标          | Full Attention | TriAttention |                   提升                    |   
+ | --- | --- | --- |  --- |                                            
+  | AIME25 准确率          | 40.8%         | 40.8% (匹配) | 2.5× throughput 或 10.7× KV 内存 reduction |                                                  
+  | AIME25 (2048 budget)   | —              | 32.9%        | R-KV 仅 17.5%                              |                                                 
+  | MATH 500 (1024 budget) | 69.6%          | 68.4%        | 6.3× throughput 提升                       |                                                  
+  | AIME24 (2048 budget)   | 57.1%          | 42.1%        | R-KV 仅 25.4%                              |                                                  
                                                                                                                                                         
   在 DFS 递归记忆保持测试中，TriAttention 在 depth ≤ 16 时接近 Full Attention，而 R-KV 在 depth 16 时准确率从 61% 暴跌到 31%。                            
                                                                                                                                                         
@@ -135,23 +131,23 @@ Multi-Head Latent Attention (MLA) 是 DeepSeek-V3模型中用于高效推理的�
   vs. 标准 Attention (Full Attention)
                                                                                                                                                           
                                                                         
-  │          │    Full Attention     │              TriAttention              │                                                                           
-  | -- | -- | -- |                                                                 
-  │ 复杂度   │ O(n²) 计算, O(n) 内存 │ O(n) 内存（压缩后）, O(n) scoring 开销 │      
-  │ KV 存储  │ 所有 token            │ top-B 个（B << n）                     │                                                                             
-  │ 准确率   │ 上界                  │ 接近匹配（长推理场景）                 │                                                                                 
-  │ 适用场景 │ 无限制                │ 长序列推理加速                         │       
+  |          |    Full Attention     |              TriAttention              |                                                                          
+  | --- | --- | --- |                                                                 
+  | 复杂度   | O(n²) 计算, O(n) 内存 | O(n) 内存（压缩后）, O(n) scoring 开销 |      
+  | KV 存储  | 所有 token            | top-B 个（B << n）                     |                                                                             
+  | 准确率   | 上界                  | 接近匹配（长推理场景）                 |                                                                                 
+  | 适用场景 | 无限制                | 长序列推理加速                         |       
 
   vs. 现有 Sparse Attention 方法                                                                                                                          
                                                                                                                                                 
-  │         方法          │                 核心思想                  │                 关键局限                   │                                         
-  | -- | -- | -- |                                        
-  │ StreamingLLM         │ 保留 sink tokens + sliding window         │ 固定规则，不依赖内容                         │ 
-  │ H2O                  │ 累积历史 attention score 找 heavy-hitter   │ post-RoPE，观测窗口小                       │                                         
-  │ SnapKV               │ 局部窗口内计算 attention 并聚合             │ post-RoPE，不稳定                           │                                         
-  │ R-KV                 │ 最近 query attention + 冗余检测            │ 仅约 50% 的 Full Attention 准确率            │                                        
-  │ VATP                 │ 加入 value norm 补充 attention score       │ 在 post-RoPE 空间，方向信息被位置旋转污染      │                                         
-  │ TriAttention（本文）  │ pre-RoPE 空间的 Q/K 聚集性 + 三角级数        │ 需离线校准（开销极小）                       │                                         
+  |         方法          |                 核心思想                  |                 关键局限                   |                                         
+  | --- | --- | --- |                                        
+  | StreamingLLM         | 保留 sink tokens + sliding window         | 固定规则，不依赖内容                         | 
+  | H2O                  | 累积历史 attention score 找 heavy-hitter   | post-RoPE，观测窗口小                       |                                         
+  | SnapKV               | 局部窗口内计算 attention 并聚合             | post-RoPE，不稳定                           |                                         
+  | R-KV                 | 最近 query attention + 冗余检测            | 仅约 50% 的 Full Attention 准确率            |                                        
+  | VATP                 | 加入 value norm 补充 attention score       | 在 post-RoPE 空间，方向信息被位置旋转污染      |                                         
+  | TriAttention（本文）  | pre-RoPE 空间的 Q/K 聚集性 + 三角级数        | 需离线校准（开销极小）                       |                                         
                                                                                                                                                         
 #### 核心突破点                                                                                                                                              
                                                                                                                                                         
