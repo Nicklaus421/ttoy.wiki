@@ -1,0 +1,2 @@
+推理框架vllm
+vllm-ascend
