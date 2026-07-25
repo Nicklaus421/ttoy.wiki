@@ -44,7 +44,8 @@ Multi-Head Latent Attention (MLA) 是 DeepSeek-V3模型中用于高效推理的�
   在 pre-RoPE 空间（即施加 RoPE 旋转之前），Q 和 K 向量在大部分 attention head                                                                            
   中高度集中在固定的非零中心附近。这种聚集性跨位置、跨上下文、跨模型架构都稳定存在。                                                                      
                                                                                                                                                           
-  量化指标：Mean Resultant Length (MRL)                                                                                                                   
+  量化指标：Mean Resultant Length (MRL)    高平均结果长度 R (Mean Resultant Length R) 的意义在于它量化了查询 (Q) 和键 (K) 向量在预 RoPE (pre-RoPE) 空间中的集中程度。R值被用来量化每个频带的f的QK集中程度Rf，Rf被用来自适应加权三角函数级数S_trig和基于范式的得分S_norm,通过权重因子1-Rf实现
+                                                                                                            
   R = ||E[q]|| / E[||q||]
   - R → 1：完美聚集（所有向量方向几乎相同）                                                                                                               
   - R → 0：均匀分散                                                                                                                                       
