@@ -1,13 +1,14 @@
 通过对Claude Code源码的分析，揭示了Rules、[MCP]、Skills三个概念的底层实现机制。Rules是项目级行为规范，通过messages被动注入；MCP是标准化工具协议，在system和[tools]中注册并调用外部服务；Skills是可复用提示词，通过[tool_use]触发后注入指令文本。三者的核心区别在于信息在API请求中的位置不同，而非功能本质…
 
-01 背景
-1.1 概念爆炸：学不完的新名词
+# 01 背景
+
+## 1.1 概念爆炸：学不完的新名词
 
 如果你在用 Claude Code、Cursor 或其他 Coding Agent，你一定经历过这样的感受——
 
 刚弄明白怎么写 Rules 让 Agent 听话，MCP 就火了，一堆人说”MCP 才是未来”；MCP 的 Server 还没配明白，Skills 又冒出来了，号称”标准化工作流”。每隔几周就有新概念冒出来，配上各种似是而非的定义，让人焦虑：这些东西之间到底是什么关系？我是不是又落伍了？
 
-1.2 越看越糊涂的”官方定义”
+## 1.2 越看越糊涂的”官方定义”
 
 网络上流行的定义往往加剧了混乱：
 
@@ -26,10 +27,11 @@ Skills 的”[标准化流程]”：所谓流程化，是真的像代码一样�
 
 恰好 Claude Code 的源码在 GitHub 上泄漏，本文基于 v2.1.88 泄漏源码，从 LLM API 调用层面，拆解 Rules、MCP、Skills 的底层实现。看完源码你会发现，这三个概念远没有网上说的那么玄乎，它们的区别，本质上就是信息在 API 请求中被塞到了不同的位置。
 
-02 前置需要了解的
+# 02 前置需要了解的
+
 为了避免阅读本文的读者对一些 Agent 中的流程不够了解，先介绍一下相对重要的知识点。
 
-2.1 Agent 与 LLM API 的交互协议
+## 2.1 Agent 与 LLM API 的交互协议
 <img width="1024" height="572" alt="image" src="https://github.com/user-attachments/assets/c211629a-350c-4bd8-95b2-4641a061d340" />
 
 每次 Agent 调用 LLM，本质上就是发一个 HTTP 请求，请求体由三个核心参数组成：
@@ -42,7 +44,7 @@ Skills 的”[标准化流程]”：所谓流程化，是真的像代码一样�
     `messages: MessageParam[], // 动态对话内容`
 `})`
 
-2.1.1 system — “你是谁，你该怎么做”
+### 2.1.1 system — “你是谁，你该怎么做”
 
 定义模型的角色和行为规范。在 Claude Code 中，system 包含：
 
@@ -53,13 +55,13 @@ system 提示分为静态部分（可跨用户缓存）和动态部分（因会�
 
 system 的静态部分高度稳定，可利用 Anthropic 的 org 级 Prompt Cache。同一份静态内容只需计算一次 KV 矩阵，所有用户共享缓存，后续调用仅需 0.1x 费用。[CLAUDE.md]等因项目而异的内容不放在 system 里，就是为了不破坏这份[共享缓存]。
 
-2.1.2 tools — “你能做什么”
+### 2.1.2 tools — “你能做什么”
 
 tools 数组定义模型可以调用的工具。每个工具包含 name、description（来自工具的 prompt() 方法输出）、input_schema。模型根据工具描述决定何时调用哪个工具。
 
 内置工具和 MCP 工具在这里的格式完全一致，模型无法区分它们——区别只在 Agent 侧的执行路由。
 
-2.1.3 messages — “对话发生了什么”
+### 2.1.3 messages — “对话发生了什么”
 
 messages 是一个 user/assistant 交替的消息数组，但在 Claude Code 中，它远不只是”对话历史”。实际混合了三种内容：
 
@@ -70,7 +72,7 @@ messages 是一个 user/assistant 交替的消息数组，但在 Claude Code 中
 前两类都以 isHidden: true + isMeta: true 注入，用 <system> 标签包裹。isHidden 是客户端侧的 UI 标记，消息仍完整发送给 API，但不会在终端界面中展示给用户。<system> 不是 API 特殊字段，而是 Claude Code 与模型之间的约定格式，系统提示词中会告知模型”被此标签包裹的内容权重等同于系统指令”，让模型能区分系统注入的指令和用户真正说的话。
 
 为什么系统上下文不放在 system 里？因为 CLAUDE.md 等内容因项目而异，混入 system 会破坏 org 级共享缓存。放在 messages 中，既不影响 system 缓存，又能在会话内轮次间复用。
-2.2 tool_use：一切[扩展机制]的底层基础
+## 2.2 tool_use：一切[扩展机制]的底层基础
 
 Claude 的工具调用本质上是一个结构化的多轮对话协议：
 
@@ -88,21 +90,22 @@ Claude 的工具调用本质上是一个结构化的多轮对话协议：
 模型本身不”执行”任何工具，它只是输出一段结构化 JSON，真正的执行发生在调用方（即 Claude Code 客户端）。理解了这一点，就能理解为什么 Rules、MCP、Skills 虽然表现形式完全不同，但底层都构建在同一套 tool_use 协议之上。
 <img width="960" height="1720" alt="image" src="https://github.com/user-attachments/assets/18cdb1cf-6a17-42c9-9f6f-f170b5598c02" />
 
-03 实现细节
-3.1 Rules（CLAUDE.md）的实现
+# 03 实现细节
 
-3.1.1 Rules 是什么
+## 3.1 Rules（CLAUDE.md）的实现
+
+### 3.1.1 Rules 是什么
 
 Rules 就是 CLAUDE.md 文件（以及 .claude/rules/*.md 规则文件）。它们是用自然语言写的指令文本，告诉模型”在这个项目中你应该遵循什么规范”。
 
-3.1.2 文件发现机制
+### 3.1.2 文件发现机制
 
 Claude Code 从多个位置按优先级加载 Rules（源码中对应 getMemoryFiles 函数）。实际加载逻辑是从项目根到 CWD 逐层处理，每层内部按 CLAUDE.md → .claude/CLAUDE.md → .claude/rules/*.md → CLAUDE.local.md 的顺序收集，后加载的覆盖先加载的。主要来源包括：
 <img width="1080" height="374" alt="image" src="https://github.com/user-attachments/assets/9ac07a77-b3a2-4d8c-90df-719da885d091" />
 
 单个 CLAUDE.md 文件建议不超过 *40,000 字符*，超出会触发诊断警告⚠️。
 
-3.1.3 内容处理流程
+### 3.1.3 内容处理流程
 
 每个文件经过 processMemoryFile 处理：
 
@@ -127,7 +130,7 @@ paths:
 在 React 组件中始终使用函数式组件和 hooks。
 这意味着这条规则只在模型处理匹配路径的文件时才会被注入。
 
-3.1.4 注入方式：进入 messages，而非 system
+### 3.1.4 注入方式：进入 messages，而非 system
 
 格式化后的 Rules 内容通过 prependUserContext() 注入到 *messages 的最前面*，包裹在 <system-reminder> 标签中，以 role: "user" + isMeta: true 的形式存在——isMeta 是客户端 UI 标记，消息本身仍完整发送给 API，但不会在终端中展示给用户。
 
@@ -136,7 +139,7 @@ paths:
 “Codebase and user instructions are shown below. Be sure to adhere to these instructions. IMPORTANT: These instructions OVERRIDE any default behavior and you MUST follow them exactly as written.”
 *核心洞察：Rules 不走* ****tool_use**** *协议。* 它既不是工具，也不需要模型主动调用。它是*被动注入*到每次 API 调用的上下文中，模型在推理时自然会”看到”并遵循这些规则。
 
-3.1.5 子目录 Rules 的动态加载
+### 3.1.5 子目录 Rules 的动态加载
 
 当模型在对话过程中访问了某个子目录的文件，Claude Code 会检查该子目录是否有 CLAUDE.md。如果有，会通过 [nested_memory attachment] 动态注入：
 
@@ -149,13 +152,13 @@ return [createMessage({
 })];
 这实现了 Rules 的*按需加载*——只有当模型实际接触到某个子目录时，该目录的规则才会被加载进来。
 
-3.2 MCP Tools 的实现
+## 3.2 MCP Tools 的实现
 
-3.2.1 MCP 是什么
+### 3.2.1 MCP 是什么
 
 MCP（Model Context Protocol）是一个[标准化协议]，让 Claude Code 能调用外部服务提供的工具。它是 tool_use 最直接的应用——模型触发后，客户端向外部 MCP Server 进程发起 RPC 调用，拿到真实结果。
 
-3.2.2 配置与连接
+### 3.2.2 配置与连接
 
 MCP 服务器定义在 ~/.claude.json（user scope）或项目根目录的 .mcp.json（project scope）中，常见传输方式：
 
@@ -163,7 +166,7 @@ MCP 服务器定义在 ~/.claude.json（user scope）或项目根目录的 .mcp.
 
 连接建立后，Claude Code 通过 MCP SDK 与 Server 完成 initialize 握手。这一步不仅获取工具列表，还会拿到 Server 返回的 *instructions 字段*——一个可选的 Server 级使用说明，后面会看到它的去向。
 
-3.2.3 MCP 在 API 请求中占据两个位置
+### 3.2.3 MCP 在 API 请求中占据两个位置
 
 *MCP 不只是注册在* tools[] *里，它还在* system *中有一席之地。*
 
@@ -207,7 +210,7 @@ MCP Server 可以通过 initialize 响应的 instructions 字段，向模型传�
 
 tools[].description 描述的是”这个工具做什么、参数是什么”，system 中的 instructions 描述的是”如何正确地使用这个 Server 的工具集”。一个是单工具说明书，一个是整体使用手册。
 
-3.2.4 执行流程
+### 3.2.4 执行流程
 
 MCP 工具的调用是*真正的函数调用*：
 
@@ -226,7 +229,7 @@ tool_result.content = MCP Server 的真实输出
 模型读取结果，继续推理
 MCP 是名副其实的”远程过程调用”。* 工具做真实的事情，结果回传给模型。tool_result 里装的是外部世界的真实数据。
 
-3.2.5 MCP 祛魅：很多场景下一条 Bash 就够了
+### 3.2.5 MCP 祛魅：很多场景下一条 Bash 就够了
 
 理解了源码实现后，一个自然的问题浮出水面：模型已经有 Bash 工具了，为什么还需要 MCP？
 
@@ -239,19 +242,19 @@ MCP 是名副其实的”远程过程调用”。* 工具做真实的事情，�
 权限隔离和[安全约束]*：Bash “什么都能干”，MCP Server 可以限制模型只执行预定义操作
 *MCP 的价值不在于”能调用外部系统”（Bash 也能），而在于”以更安全、更可靠的方式调用外部系统”。*
 
-3.3 Skills 的实现
+## 3.3 Skills 的实现
 
-3.3.1 Skills 是什么
+### 3.3.1 Skills 是什么
 
 Skills 是可复用的 Markdown 提示词文件（[SKILL.md]），定义了一套结构化的工作指令。它同样通过 tool_use 触发，但执行逻辑与 MCP 截然不同。
 
-3.3.2 文件发现
+### 3.3.2 文件发现
 
 Skills 从以下位置扫描发现：
 
 <img width="896" height="310" alt="image" src="https://github.com/user-attachments/assets/84307729-a57f-4b98-8136-c3a337e922eb" />
 
-3.3.3 Skill 列表注入
+### 3.3.3 Skill 列表注入
 
 模型怎么知道有哪些 Skill 可用？通过 skill_listing attachment 注入到 messages 中：
 
@@ -272,7 +275,7 @@ Skill 列表有严格的 token 预算：仅占上下文窗口的 1%（默认 800
 “When a skill matches the user’s request, this is a BLOCKING REQUIREMENT: invoke the relevant Skill tool BEFORE generating any other response about the task”
 这条指令确保模型看到匹配的 Skill 时，必须先调用工具，不能直接回答。
 
-3.3.4 执行流程：提示词注入，不是函数调用
+### 3.3.4 执行流程：提示词注入，不是函数调用
 
 当模型调用 Skill 工具时，默认走 Inline 模式：
 
@@ -287,7 +290,7 @@ tool_result 仅返回一个标签："Launching skill: commit"
 下一轮 API 调用时，对话历史中已包含完整的 Skill 指令
 ↓
 模型读到指令后，按步骤调用工具（Read、Edit、Bash 等）执行任务
-3.3.5 Inline 模式 vs Fork 模式
+### 3.3.5 Inline 模式 vs Fork 模式
 
 Skills 有两种执行模式，*Inline 是默认模式*，Fork 需要 Skill [配置文件]中显式设置 context: 'fork' 才会触发：
 
@@ -297,16 +300,17 @@ Fork 的[隔离性]意味着 Skill 内部的文件缓存、权限拒绝记录、
 
 *核心洞察：Skills 是”提示词注入”机制，不是函数调用。*tool_use 只是[触发器]，真正的”能力”来自被注入的 Markdown 指令文本。模型读到指令后，按指令一步步执行，利用已有的工具（Read、Edit、Bash 等）完成任务。
 
-04 总结
-4.1 三者的核心对比
+# 04 总结
+
+## 4.1 三者的核心对比
 
 <img width="1080" height="385" alt="image" src="https://github.com/user-attachments/assets/3ce551e1-8b2b-4589-9307-34470e6683ee" />
 
-4.2 一张图理解全貌
+## 4.2 一张图理解全貌
 
 <img width="1080" height="603" alt="image" src="https://github.com/user-attachments/assets/00c5ac6a-b183-424e-a6fa-ceaa1a8c98b4" />
 
-4.3 回答开头的三个问题
+## 4.3 回答开头的三个问题
 
 Q1：Rules 和 Skills 都支持按需引入，区别在哪？
 先说结论：区别没有想象中大。*从源码看，Skills 执行后注入的就是一段 Markdown 提示词，和你手动把一段 Rules 文本贴进对话框，对模型来说没有本质区别——都是 messages 里的一段 role: "user" 文本。
@@ -375,7 +379,7 @@ Skill 的”流程保障”= 模型的指令遵循率
 同一个 Skill，换一个弱一点的模型，流程可能就乱了
 从这个角度看，写一个好的 Skill 和写一段好的 Rules，需要的能力是一样的——都是提示词工程。
 
-4.4 实际使用建议
+## 4.4 实际使用建议
 
 基于源码分析和实际使用经验，给出一些落地建议：
 
