@@ -44,3 +44,169 @@
                                                                                                                                                             
   HybriMoE 针对 MoE 卸载推理中"激活不稳定 + 混合调度复杂"两个痛点，用"模拟式动态调度 + 收益驱动的跨层预取 + 分数感知缓存"三件套，在边缘级硬件上把 MoE 推理的
    prefill/decode 分别提速 1.33× 和 1.70×。 
+
+# 在vllm-ascend实现算法
+<img width="1015" height="153" alt="image" src="https://github.com/user-attachments/assets/ba6da300-e521-43a8-a6c4-02f1b1f9301b" />
+
+<img width="1011" height="150" alt="image" src="https://github.com/user-attachments/assets/f5bf5f70-da17-46ed-a0e7-cc14311d9960" />
+
+<img width="854" height="143" alt="image" src="https://github.com/user-attachments/assets/14210fc1-a2ff-490c-905c-dbe68495b974" />
+
+<img width="1023" height="144" alt="image" src="https://github.com/user-attachments/assets/87cd79e9-da23-4145-849f-c541e6326da2" />
+
+HybriMoE 在 vllm-ascend 310P 上的实现计划                                                                                                                 
+                                                                                                                                                         
+ Context                                                                                                                                                   
+
+ 目标：在单颗 Ascend 310P（TP=1，无 EP）上部署 Qwen3.6-35B-A3B（W8A8 量化，qwen3_5_moe 架构：GDN 线性注意力+全注意力混合，MoE 块含共享专家）。35B          
+ 模型无法放入 310P 约 24GB HBM，因此将专家权重卸载到主机 DRAM，用 HybriMoE 算法（论文 arXiv:2504.05897，参考实现 PKU-SEC-Lab/HybriMoE，基于                
+ kTransformers）管理 NPU 专家缓存 + CPU 专家计算。                                                                                                         
+                                                                                                                                                           
+ HybriMoE 三大组件：
+ 1. HSS 层内混合调度：NPU 队列（已缓存专家、高负载优先）+ CPU 队列（未缓存专家、低负载优先）+ H2D
+ 传输优先级（高负载未缓存专家），贪心模拟三条时间线做分配，最小化 max(CPU时间, NPU时间)
+ 2. Impact-driven 层间预取：用当前 hidden states 过未来 3 层的 gate 预测激活专家，模拟预取收益，择优异步预取
+ 3. MRS 分数感知缓存：S = α·TopP(s) + (1−α)·S（p=2K），淘汰最低分专家
+
+ 已与用户确认的决策：单芯片 TP=1；CPU 专家权重加载时 int8→bf16 反量化存 pinned memory；完整复现论文三组件；prefill 阶段全部 NPU 计算（未命中按需加载），仅
+  decode 混合调度。
+
+ 已验证的代码事实
+
+ - 310P MoE 入口：AscendFusedMoE310（vllm_ascend/_310p/fused_moe/fused_moe.py:188），经 REGISTERED_ASCEND_OPS["FusedMoE"]
+ 注册（vllm_ascend/utils.py:812-815；注册函数内可通过 get_current_vllm_config() 拿到 config，条件注册可行，utils.py:768-774）
+ - forward 链路：forward_impl（fused_moe.py:310）→ quant_method.apply → _EXTRA_CTX.moe_comm_method.fused_experts；W8A8 方案
+ AscendW8A8DynamicFusedMoEMethod310（_310p/quantization/methods/w8a8_dynamic.py:37）
+ - 权重创建：AscendFusedMoEMethod.create_weights（vllm_ascend/quantization/method_adapters.py:216-247），param 上挂 weight_loader（layer 绑定方法）→
+ 子类重写 weight_loader 即可拦截全部专家分片加载
+ - 权重形状：w13 int8 [E,2I,H]、w2 int8 [E,H,I] NZ 格式；scale fp32 展平；NZ 转换 maybe_trans_nz（utils.py:295）必须在 NPU 上执行 → 主机存
+ ND，槽位填充后在 NPU 上 cast
+ - token 分发：TokenDispatcherWithAllGather310（_310p/fused_moe/token_dispatcher.py:33）用 npu_moe_init_routing_v2；合并
+ npu_moe_token_unpermute(probs=topk_weights)（ops/fused_moe/token_dispatcher.py:428-438）按 probs 加权 → topk_weight=0 的 (token,expert) 对贡献恰为
+ 0，零权重哨兵设计成立（EP 路径同款 masking 模式，line 391-394）
+ - NPU 专家 GEMM：npu_quant_grouped_matmul_dequant+npu_swiglu（_310p/fused_moe/moe_mlp.py:24-44），expert_num 必须与权重堆叠维度一致 → HybriMoE 路径以
+ expert_num=S（槽位数）运行
+ - 参考实现已下载到 /tmp/hybrimoe_experts.py：HSS（1136-1182 行）、KScoreAwareCache（662-713）、KExpertsCache（715-1225）、执行流程
+ KExpertsMarlin.forward（423-528）；代价模型系数需 310P 实测标定
+ - 310P 限制：无 EP、仅 ALLGATHER、MoE 仅 NONE/W8A8；aclgraph 无法捕获 CPU 同步 → 启用 HybriMoE 时强制 eager
+ - 现成模式复用：H2D copy stream + event 模式见 model_executor/offloader/prefetch.py:244-263；子配置模式见
+ ascend_config.py:704-720（WeightPrefetchConfig）；强制 eager 模式见 platform.py xlite 块（~517-525）
+
+ 架构
+
+ 主机 DRAM (pinned)                        310P HBM
+ ┌──────────────────────────┐   H2D       ┌────────────────────────────┐
+ │ 每 MoE 层:               │  copy流     │ 每 MoE 层:                 │
+ │  w13/w2 int8 ND (H2D源)  │ ──────────► │  slot_w13/w2 NZ [S,...]    │
+ │  scales fp32             │             │  slot scales               │
+ │  w13/w2 bf16 (CPU计算用) │             │  expert_to_slot [E] 镜像   │
+ └──────────────────────────┘             └────────────────────────────┘
+        ▲ CPUExpertExecutor（线程池，bf16 MLP）
+ HybriMoECache（MRS分数、槽位表、驱逐）+ HSSScheduler + CostModel（启动标定）
+ ImpactDrivenPrefetcher（gate 预测 + 收益模拟 + 预取流）
+
+ 内存估算（E=128 专家/层，L≈48 MoE 层，H=2048,I=768）：每专家 int8 4.7MB + bf16 9.4MB → 主机约 87GB；NPU 侧 8GB 缓存预算 → 每层约 17-25 槽位。
+
+ 新增文件（全部在 vllm_ascend/_310p/hybrimoe/）
+
+ ┌───────────────┬─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+ │     文件      │                                                                内容                                                                 │
+ ├───────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ __init__.py   │ 模块导出                                                                                                                            │
+ ├───────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ config.py     │ HybriMoEConfig dataclass + 校验                                                                                                     │
+ ├───────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ cache.py      │ HybriMoECache 进程级单例：槽位表（slot_to_expert / expert_to_slot 主机+NPU镜像）、MRS 分数更新与驱逐、in-flight                     │
+ │               │ 传输表、load_expert()/evict() 唯一槽位变更入口                                                                                      │
+ ├───────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ scheduler.py  │ CostModel（cpu_time=a·n+b、npu_time=const-ish、move_time=const，启动标定+JSON缓存）+ hss_schedule()（参考实现 HSS 的清理移植）      │
+ ├───────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ cpu_worker.py │ CPUExpertExecutor：ThreadPoolExecutor + pinned 双缓冲（in bf16 / out fp32 累加）；submit(layer,x,topk,cpu_experts) 异步，NPU 计算后 │
+ │               │  wait_and_h2d() 经 event 排序合并                                                                                                   │
+ ├───────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ prefetch.py   │ ImpactDrivenPrefetcher：消费 gate 注册表，lookahead=3 预测 topk，候选收益 = hss模拟(有e) − hss模拟(无e) − move_time，贪心选 top     │
+ │               │ prefetch_size，专用预取流异步 H2D                                                                                                   │
+ ├───────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │               │ AscendHybriMoEFusedMoE310(AscendFusedMoE310)（重写 weight_loader                                                                    │
+ │ fused_moe.py  │ 拦截专家分片→主机缓冲+bf16反量化）、AscendHybriMoEMethod(AscendFusedMoEMethod)、AscendHybriMoEW8A8DynamicScheme310（get_weight      │
+ │               │ 返回槽位形 [S,...] param + 核心 apply）                                                                                             │
+ ├───────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+ │ registry.py   │ 加载后遍历模型：layer_idx → (MoE层引用, gate权重)（qwen3_5_moe 的 gate 预计在 model.layers[i].mlp.gate，R2 待装机验证）             │
+ └───────────────┴─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+ 修改文件
+
+ - vllm_ascend/ascend_config.py — 解析 hybrimoe_config 子配置（enabled/npu_cache_budget_gb/npu_cache_slots_per_layer/alpha/top_p_factor/prefetch_lookahead
+ /prefetch_size/num_cpu_threads/host_store_bf16/decode_token_threshold/calibration.*），校验守卫：is_310p、TP=1、无 EP、W8A8、与 MTP speculative
+ 互斥（v1）
+ - vllm_ascend/utils.py（~812 行）— hybrimoe 启用时 REGISTERED_ASCEND_OPS["FusedMoE"] = AscendHybriMoEFusedMoE310
+ - vllm_ascend/platform.py — 启用时强制 enforce_eager=True + CUDAGraphMode.NONE（CPU 同步无法图捕获），加 TP/EP 断言
+ - vllm_ascend/envs.py — 新增 VLLM_ASCEND_HYBRIMOE_ENABLED（按 AGENTS.md 集中管理）
+ - vllm_ascend/_310p/quantization/modelslim_config.py — get_quant_method MoE 分支：hybrimoe 启用且 W8A8_DYNAMIC 时返回 AscendHybriMoEMethod（不动 310P
+ scheme 注册表，避免重复 key 报错）
+ - vllm_ascend/_310p/worker_310p.py — 模型加载后：建 gate 注册表、创建 cache+CPU executor、CostModel 标定、初始槽位填充（专家 0..S-1）
+
+ 核心算法：HybriMoE apply 流程
+
+ def apply(self, layer, x, router_logits, top_k, ...):
+     topk_weights, topk_ids = select_experts(...)          # 复用 310P 现有实现
+     cache = HybriMoECache.get()
+     if x.shape[0] > cfg.decode_token_threshold:           # prefill：全 NPU
+         ids = topk_ids.cpu()                              # 一次同步
+         cache.ensure_resident_on_demand(layer_idx, ids.unique())  # 未命中驱逐(MRS)+H2D
+         return self._npu_partial_fused(...)
+     # decode：混合调度
+     routing = batch_d2h(topk_ids, topk_weights, top2k(softmax(router_logits)))  # 每层每步仅一次阻塞D2H
+     cache.mrs_update(layer_idx, routing.top2k)            # S=α·TopP+(1−α)·S
+     counts = bincount(routing.topk_ids)
+     cached, uncached = split_by(cache.expert_to_slot[l], counts)
+     npu_list, cpu_list = scheduler.hss(cached, uncached, counts)
+     cache.enqueue_transfers(l, npu_list ∩ uncached)       # copy流异步H2D+NZ cast
+     cpu_handle = cpu_pool.submit(l, x, routing, cpu_list) # 异步CPU计算
+     out = self._npu_partial_fused(..., zero_out=cpu_list) # 槽位重映射+零权重哨兵
+     prefetcher.maybe_prefetch(l, x)                       # lookahead+收益模拟
+     return out + cpu_handle.wait_and_h2d()                # event排序后相加
+
+ NPU 部分驻留前向（_npu_partial_fused）：slot_ids = expert_to_slot[topk_ids]；CPU 专家的 slot=-1 → 重映射到槽位 0 且 topk_weight 置 0（unpermute 按 probs
+ 加权，贡献恰为 0；renormalize 在 split 前已完成，数学等价）；用私有 TokenDispatcherWithAllGather310(num_experts=S) 直接调 token_dispatch →
+ quant_apply_mlp → token_combine，绕开全局 comm 注册表。
+
+ 分阶段实施
+
+ 1. Stage 0 装机验证 spike：确认 R2（vllm 0.23.0 的 FusedMoE.weight_loader 签名、qwen3_5_moe 模块名/apply_router_weight_on_input/每层是否均 MoE）；微基准
+ NZ 槽位 slice-copy（R1）；微基准 npu_moe_init_routing_v2 + 零权重数值正确性
+ 2. Stage 1 权重布局与加载：config、scheme/adapter/layer 类、weight_loader 拦截、主机 pinned 缓冲+bf16 反量化、槽位分配、注册 glue、eager 强制。验收：S=E
+ 时输出与基线一致
+ 3. Stage 2 部分驻留 NPU 路径：槽位重映射+零权重哨兵、按需 H2D（prefill 路径）、MRS 缓存+驱逐。验收：S<E 时 logits 与基线匹配
+ 4. Stage 3 CPU worker + HSS decode：CPUExpertExecutor、CostModel 标定、hss_schedule、异步提交/合并。验收：decode 跑通并测 tokens/s
+ 5. Stage 4 impact-driven 预取：gate 注册表、lookahead 预测、收益模拟、预取流+in-flight 表。按缓存命中率调 prefetch_lookahead/prefetch_size
+ 6. Stage 5 加固：两阶段 NPU matmul（传输/计算重叠）、标定缓存、文档、weekly e2e yaml、性能报告
+
+ NZ 槽位更新策略：v1 用 dirty-flag 整层重 cast（必然正确）；装机验证 batch-major 连续性后切换为单专家 slice-copy（R1）。
+
+ 测试
+
+ - tests/ut/_310p/hybrimoe/test_scheduler.py — hss_schedule vs 参考 HSS 移植的随机化属性测试；不变量：每专家恰好分配一次、move 约束满足
+ - tests/ut/_310p/hybrimoe/test_cache.py — MRS 分数公式、驱逐 argmin、槽位映射双射性
+ - tests/ut/_310p/hybrimoe/test_cpu_worker.py — CPU bf16 MLP vs fp32 参考（rel err < 2e-2）、加权 index_add、多线程安全
+ - tests/ut/_310p/hybrimoe/test_fused_moe_loading.py — 合成分片经 weight_loader 后主机缓冲与参考反量化一致
+ - tests/ut/_310p/hybrimoe/test_apply_remap.py（需 NPU）— 单层 S<E HybriMoE vs 全驻留基线 allclose（联合验证零权重哨兵+expert_num=S 分发）
+ - E2E：tests/e2e/weekly/single_node/configs/Qwen3.6-35B-A3B-w8a8-310P-HybriMoE.yaml（TP1 + additional_config.hybrimoe_config），精度对照现有 310P MoE
+ 测试基线；长 prompt prefill+decode 冒烟 + 缓存命中率日志
+
+ 端到端验证
+
+ 在 310P 机器上：vllm serve Eco-Tech/Qwen3.6-35B-A3B-w8a8 --quantization ascend --tensor-parallel-size 1 --additional-config '{"hybrimoe_config":
+ {"enabled": true, "npu_cache_budget_gb": 8}}'，跑精度数据集（对照仓内 A3 配置基线）+ TTFT/TBT 基准，对比无 HybriMoE 的可行基线。
+
+ 主要风险
+
+ - R1 NZ 堆叠张量 slice-copy 未验证 → 整层重 cast 兜底
+ - R2 本地无 vllm 包，weight_loader 签名/qwen3_5_moe 模块结构未直接确认（仓内 weight_prefetch.py:121、packed_modules 映射、patch_qwen3_5.py
+ 均与假设一致）；若 apply_router_weight_on_input=True 需改用输入缩放分支
+ - R3 decode 每层每步一次阻塞 D2H（约 48 次/步）→ 预留 host 线程消费决策的扩展缝
+ - R4 主机 RAM 上限约 145GB（上限维度）→ host_store_bf16: false 可减半
+ - R5 RC 模式（Atlas 200I Pro 共享内存）vs EP 模式（PCIe）传输代价差异大 → 标定必须在目标机执行
+ - R7 失去 aclgraph decode 加速 → 影响量化写入性能报告，图作用域留作后续
+
+具体代码仓在vllm-ascend代码仓。
