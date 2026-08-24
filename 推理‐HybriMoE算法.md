@@ -109,30 +109,17 @@ HybriMoE 在 vllm-ascend 310P 上的实现计划
 
  新增文件（全部在 vllm_ascend/_310p/hybrimoe/）
 
- ┌───────────────┬─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
- │     文件      │                                                                内容                                                                 │
- ├───────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
- │ __init__.py   │ 模块导出                                                                                                                            │
- ├───────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
- │ config.py     │ HybriMoEConfig dataclass + 校验                                                                                                     │
- ├───────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
- │ cache.py      │ HybriMoECache 进程级单例：槽位表（slot_to_expert / expert_to_slot 主机+NPU镜像）、MRS 分数更新与驱逐、in-flight                     │
- │               │ 传输表、load_expert()/evict() 唯一槽位变更入口                                                                                      │
- ├───────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
- │ scheduler.py  │ CostModel（cpu_time=a·n+b、npu_time=const-ish、move_time=const，启动标定+JSON缓存）+ hss_schedule()（参考实现 HSS 的清理移植）      │
- ├───────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
- │ cpu_worker.py │ CPUExpertExecutor：ThreadPoolExecutor + pinned 双缓冲（in bf16 / out fp32 累加）；submit(layer,x,topk,cpu_experts) 异步，NPU 计算后 │
- │               │  wait_and_h2d() 经 event 排序合并                                                                                                   │
- ├───────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
- │ prefetch.py   │ ImpactDrivenPrefetcher：消费 gate 注册表，lookahead=3 预测 topk，候选收益 = hss模拟(有e) − hss模拟(无e) − move_time，贪心选 top     │
- │               │ prefetch_size，专用预取流异步 H2D                                                                                                   │
- ├───────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
- │               │ AscendHybriMoEFusedMoE310(AscendFusedMoE310)（重写 weight_loader                                                                    │
- │ fused_moe.py  │ 拦截专家分片→主机缓冲+bf16反量化）、AscendHybriMoEMethod(AscendFusedMoEMethod)、AscendHybriMoEW8A8DynamicScheme310（get_weight      │
- │               │ 返回槽位形 [S,...] param + 核心 apply）                                                                                             │
- ├───────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
- │ registry.py   │ 加载后遍历模型：layer_idx → (MoE层引用, gate权重)（qwen3_5_moe 的 gate 预计在 model.layers[i].mlp.gate，R2 待装机验证）             │
- └───────────────┴─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+| 文件 | 内容 |
+| --- | --- |
+| __init__.py | 模块导出 |
+| config.py | HybriMoEConfig dataclass + 校验   |
+| cache.py | HybriMoECache 进程级单例：槽位表（slot_to_expert / expert_to_slot 主机+NPU镜像）、MRS 分数更新与驱逐、in-flight传输load_expert()/evict() 唯一槽位变更入口  |
+| scheduler.py | CostModel（cpu_time=a·n+b、npu_time=const-ish、move_time=const，启动标定+JSON缓存）+ hss_schedule()（参考实现 HSS 的清理移植） |
+| cpu_worker.py | CPUExpertExecutor：ThreadPoolExecutor + pinned 双缓冲（in bf16 / out fp32 累加）；submit(layer,x,topk,cpu_experts) 异步，NPU计算后 wait_and_h2d() 经 event 排序合并|
+| prefetch.py | ImpactDrivenPrefetcher：消费 gate 注册表，lookahead=3 预测 topk，候选收益 = hss模拟(有e) − hss模拟(无e) − move_time，贪心选 top prefetch_size，专用预取流异步 H2D|
+| fused_moe.py | AscendHybriMoEFusedMoE310(AscendFusedMoE310)（重写 weight_loader拦截专家分片→主机缓冲+bf16反量化）、AscendHybriMoEMethod(AscendFusedMoEMethod)、AscendHybriMoEW8A8DynamicScheme310（get_weight返回槽位形 [S,...] param + 核心 apply）|
+| registry.py | 加载后遍历模型：layer_idx → (MoE层引用, gate权重)（qwen3_5_moe 的 gate 预计在 model.layers[i].mlp.gate，R2 待装机验证） |
+
 
  修改文件
 
@@ -210,3 +197,43 @@ HybriMoE 在 vllm-ascend 310P 上的实现计划
  - R7 失去 aclgraph decode 加速 → 影响量化写入性能报告，图作用域留作后续
 
 具体代码仓在vllm-ascend代码仓。
+
+Q: vllm-ascend官方文档中说到目前不支持将混合专家模型中特定的专家权重动态卸载到CPU内存中，你上述代码是怎么做到的                                             
+
+A: 官方文档说的"不支持"，指的是 vLLM/vllm-ascend 现有的开箱即用机制——即 upstream 的 cpu_offload_gb（UVA offload）和仓内的
+  NPUPrefetchOffloader。这两个都是整层粒度的权重卸载：把整个 decoder layer 的所有参数放到 CPU、前向时整层预取回来，无法做到"128 个专家里只把 20
+  个不常用的留在 CPU"。而且 310P 上这条路本身就被禁掉了（model_runner_310p.py:1002 断言 cpu_offload_gb == 0）。
+
+  我们的代码没有使用这套框架机制，而是绕开它自建了一套专家粒度的权重管理体系。核心是三件事：
+
+  1. 加载路径拦截：NPU 上从头到尾只分配 S 个槽位
+
+  关键在于 vLLM 的权重加载协议：checkpoint loader 每读一个专家分片，调用的都是参数上挂的 param.weight_loader——也就是 FusedMoE
+  层的绑定方法（method_adapters.py:216-247 通过 extra_weight_attrs 挂上去）。
+
+  - scheme 的 get_weight 返回的 NPU 参数形状是 [S, 2I, H]（S≈20 个槽位），而不是 [128, 2I, H]（hybrimoe/fused_moe.py:93-111）
+  - 子类 AscendHybriMoEFusedMoE310 重写了 weight_loader（hybrimoe/fused_moe.py:498-543）：loader 每送来一个专家分片（w1/w3/w2 + scales），不写 NPU
+  参数，而是写进主机 pinned 内存（int8 原样存，同时反量化一份 bf16 给 CPU 计算用）
+
+  loader 对此无感知——它照常调 weight_loader，照常返回 True。结果就是：128 个专家的完整权重只存在于主机 DRAM，NPU 上只有 S 个槽位 + 非专家权重，24GB HBM
+  因此装得下 35B 模型。这是整个方案的地基。
+
+  2. 自建的专家缓存与传输引擎
+
+  HybriMoECache（hybrimoe/cache.py）绕开框架自己管理槽位内容：
+
+  - 主机维护 expert_to_slot / slot_to_expert 驻留映射 + MRS 分数
+  - 需要某个不在槽位的专家时，enqueue_transfer 在专用 copy stream 上把单个专家（int8 权重+scale，约 5MB）异步 H2D 拷进槽位，事件做流间同步；槽位满时按 MRS
+  分数驱逐
+  - 这与 EPLB 的 NPU↔NPU 专家搬移（eplb/）思路同源，但源端从对端 NPU 换成了主机 pinned 内存
+
+  3. 部分驻留时的前向：槽位重映射 + 零权重哨兵
+
+  框架的 GMM 路径假设 expert_num 等于权重堆叠维度。我们利用这一点反过来：以 expert_num=S 独立分发（hybrimoe/fused_moe.py:_npu_fused），在主机把 topk_ids
+  从全局 id 重映射为槽位 id；分给 CPU 的 (token, expert) 对映射到哨兵槽位 0 且权重置 0——npu_moe_token_unpermute 按 probs 加权求和，贡献恰为
+  0（token_dispatcher.py:428-438 已验证），其真实计算由 CPU 线程池从主机 bf16 副本完成，最后两边相加。
+
+  总结
+
+  文档的不支持 = 框架没有提供这个功能；本方案 = 在 _310p/hybrimoe/ 新增一套自成体系的实现，默认关闭，只在 hybrimoe_config.enabled: true 时替换
+  AscendFusedMoE310 注册生效，不改动任何现有路径的行为。所以它并不与文档矛盾——这个分支就是在补文档说的那个空白。
