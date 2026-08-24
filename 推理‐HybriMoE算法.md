@@ -93,7 +93,7 @@ HybriMoE 在 vllm-ascend 310P 上的实现计划
  ascend_config.py:704-720（WeightPrefetchConfig）；强制 eager 模式见 platform.py xlite 块（~517-525）
 
  架构
-
+```
  主机 DRAM (pinned)                        310P HBM
  ┌──────────────────────────┐   H2D       ┌────────────────────────────┐
  │ 每 MoE 层:               │  copy流     │ 每 MoE 层:                 │
@@ -104,7 +104,7 @@ HybriMoE 在 vllm-ascend 310P 上的实现计划
         ▲ CPUExpertExecutor（线程池，bf16 MLP）
  HybriMoECache（MRS分数、槽位表、驱逐）+ HSSScheduler + CostModel（启动标定）
  ImpactDrivenPrefetcher（gate 预测 + 收益模拟 + 预取流）
-
+```
  内存估算（E=128 专家/层，L≈48 MoE 层，H=2048,I=768）：每专家 int8 4.7MB + bf16 9.4MB → 主机约 87GB；NPU 侧 8GB 缓存预算 → 每层约 17-25 槽位。
 
  新增文件（全部在 vllm_ascend/_310p/hybrimoe/）
