@@ -134,7 +134,7 @@ HybriMoE 在 vllm-ascend 310P 上的实现计划
  - vllm_ascend/_310p/worker_310p.py — 模型加载后：建 gate 注册表、创建 cache+CPU executor、CostModel 标定、初始槽位填充（专家 0..S-1）
 
  核心算法：HybriMoE apply 流程
-
+```python
  def apply(self, layer, x, router_logits, top_k, ...):
      topk_weights, topk_ids = select_experts(...)          # 复用 310P 现有实现
      cache = HybriMoECache.get()
@@ -153,7 +153,7 @@ HybriMoE 在 vllm-ascend 310P 上的实现计划
      out = self._npu_partial_fused(..., zero_out=cpu_list) # 槽位重映射+零权重哨兵
      prefetcher.maybe_prefetch(l, x)                       # lookahead+收益模拟
      return out + cpu_handle.wait_and_h2d()                # event排序后相加
-
+```
  NPU 部分驻留前向（_npu_partial_fused）：slot_ids = expert_to_slot[topk_ids]；CPU 专家的 slot=-1 → 重映射到槽位 0 且 topk_weight 置 0（unpermute 按 probs
  加权，贡献恰为 0；renormalize 在 split 前已完成，数学等价）；用私有 TokenDispatcherWithAllGather310(num_experts=S) 直接调 token_dispatch →
  quant_apply_mlp → token_combine，绕开全局 comm 注册表。
