@@ -1,46 +1,90 @@
-(EngineCore pid=3666) INFO 08-25 10:05:25 [model_runner_v1.py:3821] Model runner load_model total time: 209.95 seconds
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195] EngineCore failed to start.
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195] Traceback (most recent call last):
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 1164, in run_engine_core
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]   File "/vllm-workspace/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]     return func(*args, **kwargs)
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 930, in __init__
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]     super().__init__(
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 122, in __init__
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]     self.model_executor = executor_class(vllm_config)
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]   File "/vllm-workspace/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]     return func(*args, **kwargs)
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/executor/abstract.py", line 109, in __init__
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]     self._init_executor()
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/executor/uniproc_executor.py", line 68, in _init_executor
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]     self.driver_worker.load_model()
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/worker/worker.py", line 692, in load_model
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]     self.model_runner.load_model()
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/model_runner_310p.py", line 117, in load_model
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]     HybriMoERuntime.get().initialize_post_load(self.model)
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/hybrimoe/runtime.py", line 94, in initialize_post_load
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]     self.cost_model = self._calibrate(hidden_size, intermediate_size)
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/hybrimoe/runtime.py", line 170, in _calibrate
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]     return calibrate_cost_model(
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/hybrimoe/scheduler.py", line 286, in calibrate_cost_model
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]     npu_mlp_fn(n)
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/hybrimoe/runtime.py", line 136, in npu_mlp_fn
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]     quant_apply_mlp(
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/fused_moe/moe_mlp.py", line 37, in quant_apply_mlp
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]     hidden_states = torch_npu.npu_quant_grouped_matmul_dequant(
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/_ops.py", line 1209, in __call__
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]     return self._op(*args, **kwargs)
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195] RuntimeError: npu_quant_grouped_matmul_dequant:../third_party/op-plugin/op_plugin/ops/opapi/QuantGroupedMatmulDequantNpuOpApi.cpp:59 NPU function error: call aclnnQuantGroupedMatmulDequant failed, error code is 161002
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195] [ERROR] 2026-08-25-10:05:30 (PID:3666, Device:0, RankID:-1) ERR00100 PTA call acl api failed.
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195] [PID: 3666] 2026-08-25-10:05:30.352.476 AclNN_Parameter_Error(EZ1001): Tensor x expected dtype is DT_FLOAT16 but found DT_BFLOAT16.
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195] TraceBack (most recent call last):
-(EngineCore pid=3666) ERROR 08-25 10:05:30 [core.py:1195]         CheckParamsDateType failed, please check log
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195] EngineCore failed to start.
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195] Traceback (most recent call last):
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 1164, in run_engine_core
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 930, in __init__
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     super().__init__(
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 132, in __init__
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     kv_cache_config = self._initialize_kv_caches(vllm_config)
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 257, in _initialize_kv_caches
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     available_gpu_memory = self.model_executor.determine_available_memory()
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/executor/abstract.py", line 147, in determine_available_memory
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     return self.collective_rpc("determine_available_memory")
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/executor/uniproc_executor.py", line 92, in collective_rpc
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     result = run_method(self.driver_worker, method, args, kwargs)
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/serial_utils.py", line 510, in run_method
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/worker_310p.py", line 79, in determine_available_memory
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     self.model_runner.profile_run()
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/worker/model_runner_v1.py", line 3694, in profile_run
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     super().profile_run()
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/worker/gpu_model_runner.py", line 6216, in profile_run
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     dummy_encoder_outputs = self.model.embed_multimodal(
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_vl.py", line 2690, in embed_multimodal
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     image_embeddings = self._process_image_input(multimodal_input)
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_vl.py", line 2107, in _process_image_input
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     image_embeds = self.visual(pixel_values, grid_thw=grid_thw)
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     return self._call_impl(*args, **kwargs)
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     return forward_call(*args, **kwargs)
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_vl.py", line 816, in forward
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     hidden_states = blk(
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]                     ^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     return self._call_impl(*args, **kwargs)
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     return forward_call(*args, **kwargs)
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_vl.py", line 455, in forward
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     x = x + self.attn(
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]             ^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     return self._call_impl(*args, **kwargs)
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     return forward_call(*args, **kwargs)
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen2_5_vl.py", line 444, in forward
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     context_layer = self.attn(
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]                     ^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     return self._call_impl(*args, **kwargs)
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     return forward_call(*args, **kwargs)
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/custom_op.py", line 136, in forward
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     return self._forward_method(*args, **kwargs)
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/ops/mm_encoder_attention.py", line 113, in forward_oot
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]     seq_lens_cpu = torch.diff(cu_seqlens).to("cpu")
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195] torch.OutOfMemoryError: The Inner error is reported as above. The process exits for this inner error, and the current working operator name is SelfAttentionOperation.
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195] Since the operator is called asynchronously, the stacktrace may be inaccurate. If you want to get the accurate stacktrace, please set the environment variable ASCEND_LAUNCH_BLOCKING=1.
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195] Note: ASCEND_LAUNCH_BLOCKING=1 will force ops to run in synchronous mode, resulting in performance degradation. Please unset ASCEND_LAUNCH_BLOCKING in time after debugging.
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195] [ERROR] 2026-08-25-10:44:40 (PID:4143, Device:0, RankID:-1) ERR00100 PTA call acl api failed.
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195] [PID: 4143] 2026-08-25-10:42:34.963.597 Invalid_Argument(EH0012): aclrtAllocatorGetByStream failed. Parameter stream is invalid. Reason: The stream is not registered with any allocator.
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195] TraceBack (most recent call last):
+(EngineCore pid=4143) ERROR 08-25 10:44:40 [core.py:1195]         Failed to allocate memory requested by APP module.
