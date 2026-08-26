@@ -16,3 +16,8 @@ vllm serve /home-host/models/Qwen3.6-35B-A3B-w8a8/ --quantization ascend --tenso
 基线： 单卡310p 显存 41441MB，吞吐 5 tokens/s，prompt测试50 token输出时延为2490 ms。
 hybirdMoE: 单卡310p显存40998，吞吐 1 token/s，prompt测试50 token输出时延为24237 ms.
 目前发现：hybirdMoE显存可以降低443MB,  但是推理性能与基线相差近10倍。这不是一个量级，请你彻底分析推理瓶颈和并全面代码，使得推理性能获得加速，改进推理性能。
+
+先说"显存只降 443MB"的误解
+
+  两个进程都设了 gpu_memory_utilization=0.96——KV cache 会自动吃满剩余空间，所以 npu-smi 读数都会贴近 41GB。HybriMoE 的真实收益是"同样显存下 KV
+  容量更大/上下文更长/并发更高"，不是读数下降。要看真实差异：去掉该参数或对比加载完成时刻的 KV block 数量。
