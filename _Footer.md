@@ -1,89 +1,120 @@
-vllm serve /home-host/models/Qwen3.6-35B-A3B-w8a8/ --quantization ascend --tensor-parallel-size 1 --dtype float16 --host 127.0.0.1 --port 8090 --served-model-name Qwen3-5 --additional-config '{"hybrimoe_config": {"enabled": true, "npu_cache_budget_gb": 16}}'
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195] EngineCore failed to start.
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195] Traceback (most recent call last):
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 1164, in run_engine_core
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     return func(*args, **kwargs)
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 930, in __init__
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     super().__init__(
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 122, in __init__
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     self.model_executor = executor_class(vllm_config)
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     return func(*args, **kwargs)
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/executor/abstract.py", line 109, in __init__
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     self._init_executor()
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/executor/uniproc_executor.py", line 68, in _init_executor
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     self.driver_worker.load_model()
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/worker/worker.py", line 692, in load_model
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     self.model_runner.load_model()
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/model_runner_310p.py", line 113, in load_model
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     super().load_model()
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/worker/model_runner_v1.py", line 3734, in load_model
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     self.model: nn.Module = get_model(vllm_config=self.vllm_config)
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/model_loader/__init__.py", line 143, in get_model
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     return loader.load_model(
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]            ^^^^^^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     return func(*args, **kwargs)
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/model_loader/base_loader.py", line 55, in load_model
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     model = initialize_model(
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]             ^^^^^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     return func(*args, **kwargs)
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/model_loader/utils.py", line 61, in initialize_model
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     model = model_class(vllm_config=vllm_config, prefix=prefix)
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_5.py", line 800, in __init__
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     self.language_model = Qwen3_5MoeForCausalLM(
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]                           ^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_5.py", line 535, in __init__
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     super().__init__(vllm_config=vllm_config, prefix=prefix)
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_5.py", line 469, in __init__
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     self.model = Qwen3_5Model(
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]                  ^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/compilation/decorators.py", line 383, in __init__
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     old_init(self, *args, **kwargs)
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_5.py", line 236, in __init__
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     self.start_layer, self.end_layer, self.layers = make_layers(
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]                                                     ^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/utils.py", line 658, in make_layers
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     + get_offloader().wrap_modules(
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/offloader/base.py", line 104, in wrap_modules
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     return list(modules_generator)
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/utils.py", line 659, in <genexpr>
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     layer_fn(prefix=f"{prefix}.{idx}") for idx in range(start_layer, end_layer)
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_5.py", line 230, in get_layer
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     return Qwen3_5DecoderLayer(
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_5.py", line 158, in __init__
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     self.mlp = Qwen3NextSparseMoeBlock(
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]                ^^^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_next.py", line 158, in __init__
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     self.experts = FusedMoE(
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]                    ^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/hybrimoe/fused_moe.py", line 468, in __init__
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     super().__init__(*args, **kwargs)
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/fused_moe/fused_moe.py", line 192, in __init__
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     super().__init__(*args, **kwargs)
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/layers/fused_moe/layer.py", line 416, in __init__
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     self.quant_method.create_weights(layer=self, **moe_quant_params)
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/method_adapters.py", line 225, in create_weights
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     weight_param = self.quant_method.get_weight(
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/hybrimoe/fused_moe.py", line 98, in get_weight
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     num_slots = self._num_slots(num_experts, intermediate_size_per_partition, hidden_sizes)
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/hybrimoe/fused_moe.py", line 122, in _num_slots
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195]     raise RuntimeError("HybriMoE: could not determine the number of MoE layers from the model config")
-(EngineCore pid=2305) ERROR 08-26 02:04:14 [core.py:1195] RuntimeError: HybriMoE: could not determine the number of MoE layers from the model config
+vllm serve /home-host/models/Qwen3.6-35B-A3B-w8a8/ --quantization ascend --tensor-parallel-size 1 --dtype float16 --host 127.0.0.1 --port 8090 --served-model-name Qwen3-5 --additional-config '{"hybrimoe_config": {"enabled": true, "npu_cache_budget_gb": 16, "npu_cache_slots_per_layer": 64}}'
+
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195] EngineCore failed to start.
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195] Traceback (most recent call last):
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 1164, in run_engine_core
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 930, in __init__
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     super().__init__(
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 132, in __init__
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     kv_cache_config = self._initialize_kv_caches(vllm_config)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 257, in _initialize_kv_caches
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     available_gpu_memory = self.model_executor.determine_available_memory()
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/executor/abstract.py", line 147, in determine_available_memory
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return self.collective_rpc("determine_available_memory")
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/executor/uniproc_executor.py", line 92, in collective_rpc
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     result = run_method(self.driver_worker, method, args, kwargs)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/serial_utils.py", line 510, in run_method
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/worker_310p.py", line 79, in determine_available_memory
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     self.model_runner.profile_run()
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/worker/model_runner_v1.py", line 3694, in profile_run
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     super().profile_run()
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/worker/gpu_model_runner.py", line 6228, in profile_run
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     hidden_states, last_hidden_states = self._dummy_run(
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]                                         ^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/model_runner_310p.py", line 639, in _dummy_run
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return super()._dummy_run(
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/worker/model_runner_v1.py", line 3632, in _dummy_run
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     outputs = self._model_forward(
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]               ^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/model_runner_310p.py", line 701, in _model_forward
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     hidden_states = run_model()
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]                     ^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return self._call_impl(*args, **kwargs)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return forward_call(*args, **kwargs)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_5.py", line 661, in forward
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     hidden_states = self.language_model.model(
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm/vllm/compilation/decorators.py", line 507, in __call__
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return self.forward(*args, **kwargs)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_next.py", line 528, in forward
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     hidden_states, residual = layer(
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]                               ^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return self._call_impl(*args, **kwargs)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return forward_call(*args, **kwargs)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_next.py", line 444, in forward
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     hidden_states = self.mlp(hidden_states)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]                     ^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return self._call_impl(*args, **kwargs)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return forward_call(*args, **kwargs)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_next.py", line 194, in forward
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     final_hidden_states = self.experts(
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]                           ^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return self._call_impl(*args, **kwargs)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return forward_call(*args, **kwargs)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/layers/fused_moe/layer.py", line 1324, in forward
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return self.runner.forward(
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/layers/fused_moe/runner/moe_runner.py", line 637, in forward
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     result = self._forward_entry(
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]              ^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/_ops.py", line 1209, in __call__
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return self._op(*args, **kwargs)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/layers/fused_moe/runner/moe_runner.py", line 134, in _moe_forward_shared
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return layer.runner._forward_impl(
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/ops/fused_moe/fused_moe_0_23_0.py", line 134, in _forward_impl
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     return self.forward_impl(
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]            ^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/ops/fused_moe/fused_moe_0_23_0.py", line 122, in forward_impl
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     result = layer.shared_forward_impl(hidden_states, router_logits)
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/fused_moe/fused_moe.py", line 359, in shared_forward_impl
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     routed_out = AscendFusedMoE310.forward_impl(
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/fused_moe/fused_moe.py", line 344, in forward_impl
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]     hidden_states=fused_experts_results.routed_out,
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=3392) ERROR 08-26 03:24:46 [core.py:1195] AttributeError: 'Tensor' object has no attribute 'routed_out'
+
