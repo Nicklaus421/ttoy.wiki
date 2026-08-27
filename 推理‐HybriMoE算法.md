@@ -241,9 +241,13 @@ A: 官方文档说的"不支持"，指的是 vLLM/vllm-ascend 现有的开箱即
 1. 代价模型（单位均为毫秒，HSS 调度的决策依据）
 
   
-| 字段 | 值   |                                                              含义         | 
-| --- |  --- |  --- | 
-| cpu_coef        |  1.31   |  CPU 算一个专家的边际成本：每多 1 个 token 多花 ~1.31ms   |                                                                           | cpu_startup     |  0.24   |  CPU 侧首个专家的启动惩罚（后续专家因 CPU 缓存预热更快，论文 Fig.3e 的现象）   |                                                      | npu_coef        |  0.002  |  NPU 算一个专家的边际成本：几乎不随 token 数变化（带宽受限区，符合预期）      |                                                       | npu_per_expert  |  0.43   |  NPU 每专家固定成本（GMM kernel 启动 + 权重读取）                          |                                                          | move_const      |  0.85   |  一个专家（~3.2MB int8+scale）的 H2D 传输耗时。等效带宽 ~3.8GB/s——偏低是因为大缓冲现在走 pageable 同步拷贝（pin_host_weights默认关），如果后面打开 pin 会更快    |                                                                                               
+| 字段 | 值   |   含义   | 
+| --- |  --- |  ---  | 
+| cpu_coef        |  1.31   |  CPU 算一个专家的边际成本：每多 1 个 token 多花 ~1.31ms |
+| cpu_startup     |  0.24   |  CPU 侧首个专家的启动惩罚（后续专家因 CPU 缓存预热更快，论文 Fig.3e 的现象）|
+| npu_coef        |  0.002  |  NPU 算一个专家的边际成本：几乎不随 token 数变化（带宽受限区，符合预期）      |
+| npu_per_expert  |  0.43   |  NPU 每专家固定成本（GMM kernel 启动 + 权重读取）|
+| move_const      |  0.85   |  一个专家（~3.2MB int8+scale）的 H2D 传输耗时。等效带宽 ~3.8GB/s——偏低是因为大缓冲现在走 pageable 同步拷贝（pin_host_weights默认关），如果后面打开 pin 会更快    | 
 
   系数揭示的机器特性：CPU 单 token 比 NPU 慢约 650 倍（1.31 vs 0.002），传输（0.85ms）比 NPU 计算（0.43ms）贵一倍。所以 HSS
   在这台机器上的典型决策会是：绝大多数专家给 NPU；CPU 只接负载最小的 1~2 个专家当"填缝"——CPU 混合计算在 310P 上收益有限是正常的（论文用的是 Xeon
