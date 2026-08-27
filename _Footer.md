@@ -1,89 +1,48 @@
-import time
+[W826 14:18:40.075113220 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+dims: H=2048 I=512 top_k=8
+   S |   GMM-ND |   GMM-NZ |  routing | (ms/op)
+[W826 14:18:50.996662050 NPUCachingAllocator.cpp:202] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())
+.   8 |    0.912 |    0.127 |    0.067
+  34 |    3.635 |    0.140 |    0.069
+.  68 |    7.167 |    0.127 |    0.059
+. 128 |   13.431 |    0.156 |    0.062
+. 256 |   26.774 |    0.179 |    0.063
 
-import torch
-import torch_npu  # noqa: F401
-
-ACL_FORMAT_FRACTAL_NZ = 29
-H, I = 2048, 512  # 与本模型一致: hidden=2048, moe_intermediate=512
-TOPK = 8
-ITERS = 50
-
-
-def bench(fn, iters=ITERS):
-    fn()  # warmup
-    torch.npu.synchronize()
-    t0 = time.perf_counter()
-    for _ in range(iters):
-        fn()
-    torch.npu.synchronize()
-    return (time.perf_counter() - t0) / iters * 1000.0
+H2D per-expert transfer (3.2MB int8):
+  pageable: 1.120 ms/expert -> 2.9 GB/s
+  pinned  : 0.794 ms/expert -> 4.0 GB/s
+  NZ cast (incl H2D): 0.599 ms/expert
 
 
-def main():
-    torch.npu.set_device(0)
-    print(f"dims: H={H} I={I} top_k={TOPK}")
-    print(f"{'S':>4} | {'GMM-ND':>8} | {'GMM-NZ':>8} | {'routing':>8} | (ms/op)")
-    for s in [8, 34, 68, 128, 256]:
-        w13 = torch.randint(-8, 8, (s, 2 * I, H), dtype=torch.int8).npu()
-        w2 = torch.randint(-8, 8, (s, H, I), dtype=torch.int8).npu()
-        w13_nz = torch_npu.npu_format_cast(w13, ACL_FORMAT_FRACTAL_NZ)
-        w2_nz = torch_npu.npu_format_cast(w2, ACL_FORMAT_FRACTAL_NZ)
-        s13 = torch.rand(s, 2 * I, dtype=torch.float32).npu()
-        s2 = torch.rand(s, H, dtype=torch.float32).npu()
-        x = torch.randn(1, H, dtype=torch.float16).npu()
-        # 全部 token 落在专家 0（decode 典型稀疏分布）
-        gl = torch.tensor([1] + [0] * (s - 1), dtype=torch.int64).cumsum(0).npu()
-
-        def gmm_nd():
-            h = torch_npu.npu_quant_grouped_matmul_dequant(
-                x=x, quantized_weight=w13, weight_scale=s13, group_list=gl, quant_mode="pertoken"
-            )
-            h = torch_npu.npu_swiglu(h)
-            torch_npu.npu_quant_grouped_matmul_dequant(
-                x=h, quantized_weight=w2, weight_scale=s2, group_list=gl, quant_mode="pertoken"
-            )
-
-        def gmm_nz():
-            h = torch_npu.npu_quant_grouped_matmul_dequant(
-                x=x, quantized_weight=w13_nz, weight_scale=s13, group_list=gl, quant_mode="pertoken"
-            )
-            h = torch_npu.npu_swiglu(h)
-            torch_npu.npu_quant_grouped_matmul_dequant(
-                x=h, quantized_weight=w2_nz, weight_scale=s2, group_list=gl, quant_mode="pertoken"
-            )
-
-        ids = torch.zeros(1, TOPK, dtype=torch.int32).npu()
-
-        def routing():
-            torch_npu.npu_moe_init_routing_v2(
-                x, ids, active_num=TOPK, expert_num=s, drop_pad_mode=0,
-                active_expert_range=[0, s], quant_mode=-1, row_idx_type=0,
-            )
-
-        t_nd = bench(gmm_nd)
-        t_nz = bench(gmm_nz)
-        t_rt = bench(routing)
-        print(f"{s:>4} | {t_nd:8.3f} | {t_nz:8.3f} | {t_rt:8.3f}")
-        del w13, w2, w13_nz, w2_nz
-        torch.npu.empty_cache()
-
-    # H2D 传输基准: 单专家 (w13+w2 int8)
-    print("\nH2D per-expert transfer (3.2MB int8):")
-    w13_h = torch.randint(-8, 8, (2 * I, H), dtype=torch.int8)
-    w2_h = torch.randint(-8, 8, (H, I), dtype=torch.int8)
-    w13_d = torch.empty_like(w13_h, device="npu")
-    w2_d = torch.empty_like(w2_h, device="npu")
-    for label, src13, src2 in [
-        ("pageable", w13_h, w2_h),
-        ("pinned  ", w13_h.pin_memory(), w2_h.pin_memory()),
-    ]:
-        t = bench(lambda: (w13_d.copy_(src13, non_blocking=True), w2_d.copy_(src2, non_blocking=True), torch.npu.synchronize()))
-        print(f"  {label}: {t:.3f} ms/expert -> {3.2 / t:.1f} GB/s")
-
-    # NZ cast 成本（单专家）
-    t = bench(lambda: torch_npu.npu_format_cast(w13_h.npu(), ACL_FORMAT_FRACTAL_NZ), iters=20)
-    print(f"  NZ cast (incl H2D): {t:.3f} ms/expert")
-
-
-if __name__ == "__main__":
-    main()
+(EngineCore pid=16056) INFO 08-26 14:26:04 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.676ms, decode.npu_launch=0.590ms, decode.prefetch=0.508ms, decode.sched=0.343ms, decode.total=14.805ms, decode.transfer_remap=1.680ms
+(APIServer pid=16040) INFO 08-26 14:26:07 [loggers.py:271] Engine 000: Avg prompt throughput: 1.2 tokens/s, Avg generation throughput: 1.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.0%, Prefix cache hit rate: 0.0%
+(EngineCore pid=16056) INFO 08-26 14:26:09 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=10.347ms, decode.npu_launch=0.613ms, decode.prefetch=0.581ms, decode.sched=0.368ms, decode.total=13.420ms, decode.transfer_remap=1.502ms
+(EngineCore pid=16056) INFO 08-26 14:26:13 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.086ms, decode.npu_launch=0.596ms, decode.prefetch=0.494ms, decode.sched=0.342ms, decode.total=13.402ms, decode.transfer_remap=0.875ms
+(APIServer pid=16040) INFO 08-26 14:26:17 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.0%, Prefix cache hit rate: 0.0%
+(EngineCore pid=16056) INFO 08-26 14:26:18 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.068ms, decode.npu_launch=0.579ms, decode.prefetch=0.497ms, decode.sched=0.330ms, decode.total=13.316ms, decode.transfer_remap=0.834ms
+(EngineCore pid=16056) INFO 08-26 14:26:22 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.029ms, decode.npu_launch=0.557ms, decode.prefetch=0.490ms, decode.sched=0.313ms, decode.total=13.068ms, decode.transfer_remap=0.670ms
+(EngineCore pid=16056) INFO 08-26 14:26:27 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.257ms, decode.npu_launch=0.594ms, decode.prefetch=0.503ms, decode.sched=0.339ms, decode.total=13.854ms, decode.transfer_remap=1.154ms
+(APIServer pid=16040) INFO 08-26 14:26:27 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.5 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.0%, Prefix cache hit rate: 0.0%
+(EngineCore pid=16056) INFO 08-26 14:26:31 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=10.937ms, decode.npu_launch=0.615ms, decode.prefetch=0.542ms, decode.sched=0.352ms, decode.total=13.621ms, decode.transfer_remap=1.166ms
+(EngineCore pid=16056) INFO 08-26 14:26:36 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.257ms, decode.npu_launch=0.571ms, decode.prefetch=0.494ms, decode.sched=0.322ms, decode.total=13.767ms, decode.transfer_remap=1.114ms
+(APIServer pid=16040) INFO 08-26 14:26:37 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.0%, Prefix cache hit rate: 0.0%
+(APIServer pid=16040) INFO:     127.0.0.1:51952 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16056) INFO 08-26 14:26:41 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=9.986ms, decode.npu_launch=0.610ms, decode.prefetch=0.549ms, decode.sched=0.369ms, decode.total=13.249ms, decode.transfer_remap=1.727ms
+(EngineCore pid=16056) INFO 08-26 14:26:46 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=10.930ms, decode.npu_launch=0.614ms, decode.prefetch=0.519ms, decode.sched=0.347ms, decode.total=13.897ms, decode.transfer_remap=1.479ms
+(APIServer pid=16040) INFO 08-26 14:26:47 [loggers.py:271] Engine 000: Avg prompt throughput: 1.2 tokens/s, Avg generation throughput: 1.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.0%, Prefix cache hit rate: 0.0%
+(EngineCore pid=16056) INFO 08-26 14:26:50 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=10.573ms, decode.npu_launch=0.566ms, decode.prefetch=0.494ms, decode.sched=0.316ms, decode.total=13.389ms, decode.transfer_remap=1.432ms
+(EngineCore pid=16056) INFO 08-26 14:26:54 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=10.808ms, decode.npu_launch=0.515ms, decode.prefetch=0.470ms, decode.sched=0.267ms, decode.total=13.340ms, decode.transfer_remap=1.272ms
+(APIServer pid=16040) INFO 08-26 14:26:57 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.5 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.0%, Prefix cache hit rate: 0.0%
+(EngineCore pid=16056) INFO 08-26 14:26:59 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=10.761ms, decode.npu_launch=0.528ms, decode.prefetch=0.467ms, decode.sched=0.282ms, decode.total=13.038ms, decode.transfer_remap=0.992ms
+(EngineCore pid=16056) INFO 08-26 14:27:03 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=10.569ms, decode.npu_launch=0.541ms, decode.prefetch=0.505ms, decode.sched=0.288ms, decode.total=12.925ms, decode.transfer_remap=1.014ms
+(APIServer pid=16040) INFO:     127.0.0.1:51016 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=16040) INFO 08-26 14:27:07 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
+(EngineCore pid=16056) INFO 08-26 14:27:08 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=9.599ms, decode.npu_launch=0.558ms, decode.prefetch=0.554ms, decode.sched=0.321ms, decode.total=13.004ms, decode.transfer_remap=1.964ms
+(EngineCore pid=16056) INFO 08-26 14:27:13 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.231ms, decode.npu_launch=0.569ms, decode.prefetch=0.488ms, decode.sched=0.314ms, decode.total=13.284ms, decode.transfer_remap=0.673ms
+(EngineCore pid=16056) INFO 08-26 14:27:17 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.870ms, decode.npu_launch=0.605ms, decode.prefetch=0.507ms, decode.sched=0.346ms, decode.total=13.962ms, decode.transfer_remap=0.626ms
+(APIServer pid=16040) INFO 08-26 14:27:17 [loggers.py:271] Engine 000: Avg prompt throughput: 1.2 tokens/s, Avg generation throughput: 1.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.0%, Prefix cache hit rate: 0.0%
+(EngineCore pid=16056) INFO 08-26 14:27:22 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.845ms, decode.npu_launch=0.605ms, decode.prefetch=0.506ms, decode.sched=0.351ms, decode.total=13.940ms, decode.transfer_remap=0.625ms
+(EngineCore pid=16056) INFO 08-26 14:27:26 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.283ms, decode.npu_launch=0.614ms, decode.prefetch=0.508ms, decode.sched=0.350ms, decode.total=13.417ms, decode.transfer_remap=0.654ms
+(APIServer pid=16040) INFO 08-26 14:27:27 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.5 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.0%, Prefix cache hit rate: 0.0%
+(EngineCore pid=16056) INFO 08-26 14:27:31 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.377ms, decode.npu_launch=0.608ms, decode.prefetch=0.505ms, decode.sched=0.348ms, decode.total=13.473ms, decode.transfer_remap=0.626ms
+(APIServer pid=16040) INFO:     127.0.0.1:42484 - "POST /v1/completions HTTP/1.1" 200 OK
