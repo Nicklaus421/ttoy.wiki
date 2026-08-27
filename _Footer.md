@@ -1,48 +1,134 @@
-[W826 14:18:40.075113220 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
-dims: H=2048 I=512 top_k=8
-   S |   GMM-ND |   GMM-NZ |  routing | (ms/op)
-[W826 14:18:50.996662050 NPUCachingAllocator.cpp:202] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())
-.   8 |    0.912 |    0.127 |    0.067
-  34 |    3.635 |    0.140 |    0.069
-.  68 |    7.167 |    0.127 |    0.059
-. 128 |   13.431 |    0.156 |    0.062
-. 256 |   26.774 |    0.179 |    0.063
-
-H2D per-expert transfer (3.2MB int8):
-  pageable: 1.120 ms/expert -> 2.9 GB/s
-  pinned  : 0.794 ms/expert -> 4.0 GB/s
-  NZ cast (incl H2D): 0.599 ms/expert
-
-
-(EngineCore pid=16056) INFO 08-26 14:26:04 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.676ms, decode.npu_launch=0.590ms, decode.prefetch=0.508ms, decode.sched=0.343ms, decode.total=14.805ms, decode.transfer_remap=1.680ms
-(APIServer pid=16040) INFO 08-26 14:26:07 [loggers.py:271] Engine 000: Avg prompt throughput: 1.2 tokens/s, Avg generation throughput: 1.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.0%, Prefix cache hit rate: 0.0%
-(EngineCore pid=16056) INFO 08-26 14:26:09 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=10.347ms, decode.npu_launch=0.613ms, decode.prefetch=0.581ms, decode.sched=0.368ms, decode.total=13.420ms, decode.transfer_remap=1.502ms
-(EngineCore pid=16056) INFO 08-26 14:26:13 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.086ms, decode.npu_launch=0.596ms, decode.prefetch=0.494ms, decode.sched=0.342ms, decode.total=13.402ms, decode.transfer_remap=0.875ms
-(APIServer pid=16040) INFO 08-26 14:26:17 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.0%, Prefix cache hit rate: 0.0%
-(EngineCore pid=16056) INFO 08-26 14:26:18 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.068ms, decode.npu_launch=0.579ms, decode.prefetch=0.497ms, decode.sched=0.330ms, decode.total=13.316ms, decode.transfer_remap=0.834ms
-(EngineCore pid=16056) INFO 08-26 14:26:22 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.029ms, decode.npu_launch=0.557ms, decode.prefetch=0.490ms, decode.sched=0.313ms, decode.total=13.068ms, decode.transfer_remap=0.670ms
-(EngineCore pid=16056) INFO 08-26 14:26:27 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.257ms, decode.npu_launch=0.594ms, decode.prefetch=0.503ms, decode.sched=0.339ms, decode.total=13.854ms, decode.transfer_remap=1.154ms
-(APIServer pid=16040) INFO 08-26 14:26:27 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.5 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.0%, Prefix cache hit rate: 0.0%
-(EngineCore pid=16056) INFO 08-26 14:26:31 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=10.937ms, decode.npu_launch=0.615ms, decode.prefetch=0.542ms, decode.sched=0.352ms, decode.total=13.621ms, decode.transfer_remap=1.166ms
-(EngineCore pid=16056) INFO 08-26 14:26:36 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.257ms, decode.npu_launch=0.571ms, decode.prefetch=0.494ms, decode.sched=0.322ms, decode.total=13.767ms, decode.transfer_remap=1.114ms
-(APIServer pid=16040) INFO 08-26 14:26:37 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.0%, Prefix cache hit rate: 0.0%
-(APIServer pid=16040) INFO:     127.0.0.1:51952 - "POST /v1/completions HTTP/1.1" 200 OK
-(EngineCore pid=16056) INFO 08-26 14:26:41 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=9.986ms, decode.npu_launch=0.610ms, decode.prefetch=0.549ms, decode.sched=0.369ms, decode.total=13.249ms, decode.transfer_remap=1.727ms
-(EngineCore pid=16056) INFO 08-26 14:26:46 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=10.930ms, decode.npu_launch=0.614ms, decode.prefetch=0.519ms, decode.sched=0.347ms, decode.total=13.897ms, decode.transfer_remap=1.479ms
-(APIServer pid=16040) INFO 08-26 14:26:47 [loggers.py:271] Engine 000: Avg prompt throughput: 1.2 tokens/s, Avg generation throughput: 1.3 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.0%, Prefix cache hit rate: 0.0%
-(EngineCore pid=16056) INFO 08-26 14:26:50 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=10.573ms, decode.npu_launch=0.566ms, decode.prefetch=0.494ms, decode.sched=0.316ms, decode.total=13.389ms, decode.transfer_remap=1.432ms
-(EngineCore pid=16056) INFO 08-26 14:26:54 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=10.808ms, decode.npu_launch=0.515ms, decode.prefetch=0.470ms, decode.sched=0.267ms, decode.total=13.340ms, decode.transfer_remap=1.272ms
-(APIServer pid=16040) INFO 08-26 14:26:57 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.5 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.0%, Prefix cache hit rate: 0.0%
-(EngineCore pid=16056) INFO 08-26 14:26:59 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=10.761ms, decode.npu_launch=0.528ms, decode.prefetch=0.467ms, decode.sched=0.282ms, decode.total=13.038ms, decode.transfer_remap=0.992ms
-(EngineCore pid=16056) INFO 08-26 14:27:03 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=10.569ms, decode.npu_launch=0.541ms, decode.prefetch=0.505ms, decode.sched=0.288ms, decode.total=12.925ms, decode.transfer_remap=1.014ms
-(APIServer pid=16040) INFO:     127.0.0.1:51016 - "POST /v1/completions HTTP/1.1" 200 OK
-(APIServer pid=16040) INFO 08-26 14:27:07 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
-(EngineCore pid=16056) INFO 08-26 14:27:08 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=9.599ms, decode.npu_launch=0.558ms, decode.prefetch=0.554ms, decode.sched=0.321ms, decode.total=13.004ms, decode.transfer_remap=1.964ms
-(EngineCore pid=16056) INFO 08-26 14:27:13 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.231ms, decode.npu_launch=0.569ms, decode.prefetch=0.488ms, decode.sched=0.314ms, decode.total=13.284ms, decode.transfer_remap=0.673ms
-(EngineCore pid=16056) INFO 08-26 14:27:17 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.870ms, decode.npu_launch=0.605ms, decode.prefetch=0.507ms, decode.sched=0.346ms, decode.total=13.962ms, decode.transfer_remap=0.626ms
-(APIServer pid=16040) INFO 08-26 14:27:17 [loggers.py:271] Engine 000: Avg prompt throughput: 1.2 tokens/s, Avg generation throughput: 1.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.0%, Prefix cache hit rate: 0.0%
-(EngineCore pid=16056) INFO 08-26 14:27:22 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.845ms, decode.npu_launch=0.605ms, decode.prefetch=0.506ms, decode.sched=0.351ms, decode.total=13.940ms, decode.transfer_remap=0.625ms
-(EngineCore pid=16056) INFO 08-26 14:27:26 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.283ms, decode.npu_launch=0.614ms, decode.prefetch=0.508ms, decode.sched=0.350ms, decode.total=13.417ms, decode.transfer_remap=0.654ms
-(APIServer pid=16040) INFO 08-26 14:27:27 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.5 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.0%, Prefix cache hit rate: 0.0%
-(EngineCore pid=16056) INFO 08-26 14:27:31 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.001ms, decode.cpu_wait_combine=0.001ms, decode.d2h_sync=11.377ms, decode.npu_launch=0.608ms, decode.prefetch=0.505ms, decode.sched=0.348ms, decode.total=13.473ms, decode.transfer_remap=0.626ms
-(APIServer pid=16040) INFO:     127.0.0.1:42484 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195] EngineCore failed to start.
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195] Traceback (most recent call last):
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 1164, in run_engine_core
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 930, in __init__
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     super().__init__(
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 132, in __init__
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     kv_cache_config = self._initialize_kv_caches(vllm_config)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 257, in _initialize_kv_caches
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     available_gpu_memory = self.model_executor.determine_available_memory()
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/executor/abstract.py", line 147, in determine_available_memory
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return self.collective_rpc("determine_available_memory")
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/executor/uniproc_executor.py", line 92, in collective_rpc
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     result = run_method(self.driver_worker, method, args, kwargs)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/serial_utils.py", line 510, in run_method
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/worker_310p.py", line 79, in determine_available_memory
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     self.model_runner.profile_run()
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/worker/model_runner_v1.py", line 3694, in profile_run
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     super().profile_run()
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/worker/gpu_model_runner.py", line 6228, in profile_run
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     hidden_states, last_hidden_states = self._dummy_run(
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]                                         ^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/model_runner_310p.py", line 639, in _dummy_run
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return super()._dummy_run(
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/worker/model_runner_v1.py", line 3632, in _dummy_run
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     outputs = self._model_forward(
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]               ^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/model_runner_310p.py", line 701, in _model_forward
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     hidden_states = run_model()
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]                     ^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return self._call_impl(*args, **kwargs)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return forward_call(*args, **kwargs)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_5.py", line 661, in forward
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     hidden_states = self.language_model.model(
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm/vllm/compilation/decorators.py", line 507, in __call__
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return self.forward(*args, **kwargs)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_next.py", line 528, in forward
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     hidden_states, residual = layer(
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]                               ^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return self._call_impl(*args, **kwargs)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return forward_call(*args, **kwargs)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_next.py", line 444, in forward
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     hidden_states = self.mlp(hidden_states)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]                     ^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return self._call_impl(*args, **kwargs)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return forward_call(*args, **kwargs)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_next.py", line 194, in forward
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     final_hidden_states = self.experts(
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]                           ^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return self._call_impl(*args, **kwargs)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return forward_call(*args, **kwargs)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/layers/fused_moe/layer.py", line 1324, in forward
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return self.runner.forward(
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/layers/fused_moe/runner/moe_runner.py", line 637, in forward
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     result = self._forward_entry(
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]              ^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/_ops.py", line 1209, in __call__
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return self._op(*args, **kwargs)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/layers/fused_moe/runner/moe_runner.py", line 134, in _moe_forward_shared
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return layer.runner._forward_impl(
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/ops/fused_moe/fused_moe_0_23_0.py", line 134, in _forward_impl
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return self.forward_impl(
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/ops/fused_moe/fused_moe_0_23_0.py", line 122, in forward_impl
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     result = layer.shared_forward_impl(hidden_states, router_logits)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/fused_moe/fused_moe.py", line 359, in shared_forward_impl
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     routed_out = AscendFusedMoE310.forward_impl(
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/fused_moe/fused_moe.py", line 325, in forward_impl
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     fused_experts_results: FusedExpertsResult = self.quant_method.apply(
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/method_adapters.py", line 274, in apply
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     return self.quant_method.apply(
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/hybrimoe/fused_moe.py", line 260, in apply
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     out = self._streaming_forward(runtime, state, layer, x, topk_ids, topk_weights, router_logits, scoring_func)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/hybrimoe/fused_moe.py", line 346, in _streaming_forward
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     cache.enqueue_transfers(state, to_load, protected, cache.copy_stream)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/hybrimoe/cache.py", line 331, in enqueue_transfers
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     self._copy_experts_to_slots(state, assignments, stream, prefetch=False)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/hybrimoe/cache.py", line 369, in _copy_experts_to_slots
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     copy_blocks(experts, list(range(n)), batch_params)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/simple_kv_offload/npu_mem_ops.py", line 99, in copy_blocks
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     torch.ops._C_ascend.swap_blocks_batch(batch_src, batch_dst, batch_sizes, params.direction)
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch/_ops.py", line 1319, in __getattr__
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195]     raise AttributeError(
+(EngineCore pid=16777) ERROR 08-26 14:42:16 [core.py:1195] AttributeError: '_OpNamespace' '_C_ascend' object has no attribute 'swap_blocks_batch'
