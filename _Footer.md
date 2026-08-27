@@ -1,12 +1,24 @@
 运行命令：
 vllm serve /home-host/models/Qwen3.6-35B-A3B-w8a8/ --quantization ascend --tensor-parallel-size 1 --dtype float16 --host 0.0.0.0 --port 8090 --served-model-name Qwen3-5 --language-model-only --gpu_memory_utilization 0.96 --max_num_seqs 18  --max-model-len 3096 --additional-config '{"hybrimoe_config": {"enabled": true, "npu_cache_budget_gb": 8}}'
 
-日志输出：
-HybriMoE cost model: {"cpu_coef": 1.3117858386054766, "cpu_startup": 0.23657950240306036, "npu_coef": 0.0019609836525604375, "npu_per_expert": 0.42750028374253723, "move_const": 0.8514989167451859}
+(APIServer pid=10102) INFO 08-26 09:32:13 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
+(EngineCore pid=10119) INFO 08-26 09:32:15 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.592ms, decode.cpu_wait_combine=0.577ms, decode.d2h_sync=5.269ms, decode.npu_launch=1.471ms, decode.prefetch=2.219ms, decode.sched=0.299ms, decode.total=13.150ms, decode.transfer_remap=2.713ms
+(EngineCore pid=10119) INFO 08-26 09:32:19 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.329ms, decode.cpu_wait_combine=0.596ms, decode.d2h_sync=5.018ms, decode.npu_launch=1.029ms, decode.prefetch=1.662ms, decode.sched=0.338ms, decode.total=11.002ms, decode.transfer_remap=2.019ms
+(EngineCore pid=10119) INFO 08-26 09:32:23 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.315ms, decode.cpu_wait_combine=0.385ms, decode.d2h_sync=4.759ms, decode.npu_launch=0.861ms, decode.prefetch=1.496ms, decode.sched=0.297ms, decode.total=9.792ms, decode.transfer_remap=1.669ms
+(APIServer pid=10102) INFO 08-26 09:32:23 [loggers.py:271] Engine 000: Avg prompt throughput: 1.2 tokens/s, Avg generation throughput: 1.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.7%, Prefix cache hit rate: 0.0%
+(EngineCore pid=10119) INFO 08-26 09:32:26 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.309ms, decode.cpu_wait_combine=0.384ms, decode.d2h_sync=4.454ms, decode.npu_launch=0.848ms, decode.prefetch=1.463ms, decode.sched=0.290ms, decode.total=9.190ms, decode.transfer_remap=1.432ms
+(EngineCore pid=10119) INFO 08-26 09:32:29 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.298ms, decode.cpu_wait_combine=0.380ms, decode.d2h_sync=4.548ms, decode.npu_launch=0.821ms, decode.prefetch=1.412ms, decode.sched=0.286ms, decode.total=8.894ms, decode.transfer_remap=1.141ms
+(EngineCore pid=10119) INFO 08-26 09:32:33 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.317ms, decode.cpu_wait_combine=0.443ms, decode.d2h_sync=4.180ms, decode.npu_launch=0.887ms, decode.prefetch=1.490ms, decode.sched=0.327ms, decode.total=8.880ms, decode.transfer_remap=1.227ms
+(APIServer pid=10102) INFO 08-26 09:32:33 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.9 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.7%, Prefix cache hit rate: 0.0%
+(APIServer pid=10102) INFO:     127.0.0.1:33274 - "POST /v1/completions HTTP/1.1" 200 OK
+(EngineCore pid=10119) INFO 08-26 09:32:37 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.554ms, decode.cpu_wait_combine=0.475ms, decode.d2h_sync=3.979ms, decode.npu_launch=1.441ms, decode.prefetch=1.946ms, decode.sched=0.316ms, decode.total=11.346ms, decode.transfer_remap=2.625ms
+(EngineCore pid=10119) INFO 08-26 09:32:41 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.314ms, decode.cpu_wait_combine=0.380ms, decode.d2h_sync=4.441ms, decode.npu_launch=0.900ms, decode.prefetch=1.486ms, decode.sched=0.314ms, decode.total=8.881ms, decode.transfer_remap=1.037ms
+(APIServer pid=10102) INFO 08-26 09:32:43 [loggers.py:271] Engine 000: Avg prompt throughput: 1.2 tokens/s, Avg generation throughput: 1.6 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.7%, Prefix cache hit rate: 0.0%
+(EngineCore pid=10119) INFO 08-26 09:32:44 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.286ms, decode.cpu_wait_combine=0.403ms, decode.d2h_sync=4.838ms, decode.npu_launch=0.842ms, decode.prefetch=1.402ms, decode.sched=0.278ms, decode.total=8.994ms, decode.transfer_remap=0.937ms
+(EngineCore pid=10119) INFO 08-26 09:32:47 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.305ms, decode.cpu_wait_combine=0.425ms, decode.d2h_sync=4.471ms, decode.npu_launch=0.904ms, decode.prefetch=1.506ms, decode.sched=0.313ms, decode.total=8.839ms, decode.transfer_remap=0.905ms
+(EngineCore pid=10119) INFO 08-26 09:32:51 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_submit=0.308ms, decode.cpu_wait_combine=0.368ms, decode.d2h_sync=6.676ms, decode.npu_launch=0.897ms, decode.prefetch=1.451ms, decode.sched=0.326ms, decode.total=11.055ms, decode.transfer_remap=1.019ms
+(APIServer pid=10102) INFO 08-26 09:32:53 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.7%, Prefix cache hit rate: 0.0%
 
-HybriMoE CPU expert executor: 16 workers x 6 threads, hidden=2048, max_tokens=32
-
-HybriMoE initialized: 40 MoE layers, 256 experts/layer, 68 NPU slots/layerNPU expert cache total: 8.00 GiB
 
 我采用如下指令拉起hybirdMoE:
 vllm serve /home-host/models/Qwen3.6-35B-A3B-w8a8/ --quantization ascend --tensor-parallel-size 1 --dtype float16 --host 0.0.0.0 --port 8090 --served-model-name Qwen3-5 --language-model-only --gpu_memory_utilization 0.96 --max_num_seqs 18  --max-model-len 3096 --additional-config '{"hybrimoe_config": {"enabled": true, "npu_cache_budget_gb": 8}}'
