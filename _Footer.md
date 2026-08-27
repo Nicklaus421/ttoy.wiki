@@ -3,32 +3,29 @@ vllm serve /home-host/models/Qwen3.6-35B-A3B-w8a8/ --quantization ascend --tenso
 --gpu_memory_utilization 0.96 --max_num_seqs 18  --max-model-len 3096 \
 --additional-config '{"hybrimoe_config": {"enabled": true, "npu_cache_slots_per_layer": 192, "enable_cpu_experts": false, "prefetch_interval": 1, "prefetch_size": 4, "profile_phases": true}}'
 
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195] EngineCore failed to start.
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195] Traceback (most recent call last):
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 1164, in run_engine_core
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]   File "/vllm-workspace/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]     return func(*args, **kwargs)
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 930, in __init__
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]     super().__init__(
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 122, in __init__
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]     self.model_executor = executor_class(vllm_config)
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]   File "/vllm-workspace/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]     return func(*args, **kwargs)
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/executor/abstract.py", line 109, in __init__
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]     self._init_executor()
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/executor/uniproc_executor.py", line 63, in _init_executor
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]     self.driver_worker.init_device()
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/worker/worker_base.py", line 325, in init_device
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]     self.worker.init_device()  # type: ignore
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]     ^^^^^^^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/worker_310p.py", line 34, in init_device
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]     self.device = self._init_device()
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]                   ^^^^^^^^^^^^^^^^^^^
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/worker_310p.py", line 151, in _init_device
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195]     raise ValueError(
-(EngineCore pid=21300) ERROR 08-26 19:53:50 [core.py:1195] ValueError: Free memory on device (41.38/43.18 GiB) on startup is less than desired GPU memory utilization (0.96, 41.45 GiB). Decrease GPU memory utilization or reduce GPU memory used by other processes.
+==========================================
+  模型推理时延测试
+  模型: Qwen3-5
+  总请求: 20 (预热: 5)
+  并发: 1
+==========================================
+预热中...
+..... 完成
+
+开始测试...
+进度: [#                   ] 1/20hybrimoe-test-latency.sh: line 64: {"id":"cmpl-8c9dfd471a1f65c7","object":"text_completion","created":1787774678,"model":"Qwen3-5","choices":[{"index":0,"text":"\n\n<think>\n\n</think>\n\n晨光微露，微风轻拂，万物苏醒。在这静谧时刻，心怀希望，步履坚定，迎接崭新的一天，书写属于自己的精彩篇章。","logprobs":null,"finish_reason":"stop","stop_reason":248044,"token_ids":null,"prompt_logprobs":null,"prompt_token_ids":null,"routed_experts":null}],"service_tier":null,"system_fingerprint":"vllm-0.23.0-53e7e3c3","usage":{"prompt_tokens":12,"total_tokens":48,"completion_tokens":36,"prompt_tokens_details":null},"kv_transfer_params":null}
+11426: syntax error: operand expected (error token is "{"id":"cmpl-8c9dfd471a1f65c7","object":"text_completion","created":1787774678,"model":"Qwen3-5","choices":[{"index":0,"text":"\n\n<think>\n\n</think>\n\n晨光微露，微风轻拂，万物苏醒。在这静谧时刻，心怀希望，步履坚定，迎接崭新的一天，书写属于自己的精彩篇章。","logprobs":null,"finish_reason":"stop","stop_reason":248044,"token_ids":null,"prompt_logprobs":null,"prompt_token_ids":null,"routed_experts":null}],"service_tier":null,"system_fingerprint":"vllm-0.23.0-53e7e3c3","usage":{"prompt_tokens":12,"total_tokens":48,"completion_tokens":36,"prompt_tokens_details":null},"kv_transfer_params":null}
+11426")
+
+
+==========================================
+测试结果
+==========================================
+总请求数: 20
+平均时延: 0 ms
+最小时延: 999999 ms
+最大时延: 0 ms
+P50:  ms
+P90:  ms
+P99:  ms
+==========================================
