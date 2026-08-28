@@ -1,7 +1,4 @@
-vllm serve /home-host/models/Qwen3.6-35B-A3B-w8a8/ --quantization ascend --tensor-parallel-size 1 \
---dtype float16 --host 0.0.0.0 --port 8090 --served-model-name Qwen3-5 --language-model-only \
---gpu_memory_utilization 0.96 --max_num_seqs 18  --max-model-len 3096 \
---additional-config '{"hybrimoe_config": {"enabled": true, "npu_cache_slots_per_layer": 192, "enable_cpu_experts": false, "prefetch_interval": 1, "prefetch_size": 4, "profile_phases": true}}'
+vllm serve /home-host/models/Qwen3.6-35B-A3B-w8a8/ --quantization ascend --tensor-parallel-size 1 --dtype float16 --host 0.0.0.0 --port 8099 --served-model-name Qwen3-5 --language-model-only --gpu_memory_utilization 0.96 --max_num_seqs 18 --max-model-len 3096 --additional-config '{"hybrimoe_config": {"enabled": true, "npu_cache_slots_per_layer": 192, "enable_cpu_experts": false, "graph_mode": "piecewise", "prefetch_size": 0, "profile_phases": true}}'
 
 (EngineCore pid=27924) INFO 08-27 14:33:20 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=1.834ms, decode.gmm1_launch=0.638ms, decode.miss_handling=29.284ms, decode.prefetch=0.001ms, decode.total=31.762ms | expert cache hit rate: 0.935
 (APIServer pid=27907) INFO 08-27 14:33:22 [loggers.py:271] Engine 000: Avg prompt throughput: 1.2 tokens/s, Avg generation throughput: 0.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.7%, Prefix cache hit rate: 0.0%
