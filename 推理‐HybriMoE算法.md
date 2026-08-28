@@ -252,3 +252,21 @@ A: 官方文档说的"不支持"，指的是 vLLM/vllm-ascend 现有的开箱即
   系数揭示的机器特性：CPU 单 token 比 NPU 慢约 650 倍（1.31 vs 0.002），传输（0.85ms）比 NPU 计算（0.43ms）贵一倍。所以 HSS
   在这台机器上的典型决策会是：绝大多数专家给 NPU；CPU 只接负载最小的 1~2 个专家当"填缝"——CPU 混合计算在 310P 上收益有限是正常的（论文用的是 Xeon
   Gold），主要收益来自缓存+预取减少传输。
+
+GMM — Grouped MatMul（分组矩阵乘）
+
+  MoE 专家的批量矩阵乘法算子。MoE 层里每个专家的权重是独立的一个矩阵（[I, H]），而输入 token 按路由被分给不同的专家。GMM 用一次 kernel 调用完成"多组 token ×
+  多个不同权重矩阵"的乘法：输入是排好序的 token 序列 + 一个 group_list（标明每个专家分到几个 token），kernel 按组把每段 token 乘上对应专家的权重。
+
+  对应到我们代码里就是 npu_quant_grouped_matmul_dequant（量化版，int8 权重 + 按 token 动态量化激活）和 npu_grouped_matmul（非量化版）。不用 GMM
+  就得逐专家循环调用普通 matmul，kernel 启动开销 ×256。
+
+  ND — Normal/Default format（普通行优先布局）
+
+  张量的默认内存布局：多维数组按行优先（C 顺序）连续存放，[E, 2I, H] 就是 E 个 [2I, H] 矩阵首尾相接。你从 checkpoint 读出来、CPU 上做计算的权重都是 ND。ND
+  通用但对 NPU 的 Cube 计算单元不是最优——访存模式不匹配其分块（tile）计算方式。
+
+  NZ — Fractal NZ format（分形 NZ 布局）
+
+  华为昇腾 Cube 单元专用的硬件优化布局：把矩阵按 16×16（或类似尺寸）的小块重新分形排布内存，使 matmul 的每次分块读取都是连续的、对齐的，充分发挥 Cube
+  阵列的并行度。通过 torch_npu.npu_format_cast(weight, ACL_FORMAT_FRACTAL_NZ) 在 NPU 上转换，转换后字节顺序完全不同（形状也可能带 padding）。
