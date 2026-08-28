@@ -1,51 +1,44 @@
 vllm serve /home-host/models/Qwen3.6-35B-A3B-w8a8/ --quantization ascend --tensor-parallel-size 1 --dtype float16 --host 0.0.0.0 --port 8099 --served-model-name Qwen3-5 --language-model-only --gpu_memory_utilization 0.96 --max_num_seqs 18 --max-model-len 3096 --additional-config '{"hybrimoe_config": {"enabled": true, "npu_cache_slots_per_layer": 192, "enable_cpu_experts": false, "graph_mode": "piecewise", "prefetch_size": 0, "profile_phases": true}}'
 
-(EngineCore pid=27924) INFO 08-27 14:33:20 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=1.834ms, decode.gmm1_launch=0.638ms, decode.miss_handling=29.284ms, decode.prefetch=0.001ms, decode.total=31.762ms | expert cache hit rate: 0.935
-(APIServer pid=27907) INFO 08-27 14:33:22 [loggers.py:271] Engine 000: Avg prompt throughput: 1.2 tokens/s, Avg generation throughput: 0.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.7%, Prefix cache hit rate: 0.0%
-(EngineCore pid=27924) INFO 08-27 14:33:23 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=1.240ms, decode.gmm1_launch=0.626ms, decode.miss_handling=8.531ms, decode.prefetch=0.001ms, decode.total=10.403ms | expert cache hit rate: 0.935
-(EngineCore pid=27924) INFO 08-27 14:33:27 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=1.172ms, decode.gmm1_launch=0.615ms, decode.miss_handling=9.883ms, decode.prefetch=0.001ms, decode.total=11.676ms | expert cache hit rate: 0.936
-(EngineCore pid=27924) INFO 08-27 14:33:31 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=1.319ms, decode.gmm1_launch=0.616ms, decode.miss_handling=11.351ms, decode.prefetch=0.001ms, decode.total=13.293ms | expert cache hit rate: 0.935
-(APIServer pid=27907) INFO 08-27 14:33:32 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.7%, Prefix cache hit rate: 0.0%
-(EngineCore pid=27924) INFO 08-27 14:33:35 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=1.537ms, decode.gmm1_launch=0.636ms, decode.miss_handling=9.896ms, decode.prefetch=0.001ms, decode.total=12.075ms | expert cache hit rate: 0.936
-(EngineCore pid=27924) INFO 08-27 14:33:39 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=1.448ms, decode.gmm1_launch=0.624ms, decode.miss_handling=11.724ms, decode.prefetch=0.001ms, decode.total=13.802ms | expert cache hit rate: 0.936
-(APIServer pid=27907) INFO 08-27 14:33:42 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.6 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.7%, Prefix cache hit rate: 0.0%
-(EngineCore pid=27924) INFO 08-27 14:33:43 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=1.740ms, decode.gmm1_launch=0.621ms, decode.miss_handling=10.789ms, decode.prefetch=0.001ms, decode.total=13.156ms | expert cache hit rate: 0.936
-(EngineCore pid=27924) INFO 08-27 14:33:48 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=1.422ms, decode.gmm1_launch=0.628ms, decode.miss_handling=13.296ms, decode.prefetch=0.001ms, decode.total=15.352ms | expert cache hit rate: 0.935
-(APIServer pid=27907) INFO:     127.0.0.1:34196 - "POST /v1/completions HTTP/1.1" 200 OK
-(APIServer pid=27907) INFO 08-27 14:33:52 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.3 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
-(EngineCore pid=27924) INFO 08-27 14:33:57 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=1.852ms, decode.gmm1_launch=0.621ms, decode.miss_handling=31.834ms, decode.prefetch=0.001ms, decode.total=34.313ms | expert cache hit rate: 0.935
-(EngineCore pid=27924) INFO 08-27 14:34:02 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=1.464ms, decode.gmm1_launch=0.627ms, decode.miss_handling=11.678ms, decode.prefetch=0.001ms, decode.total=13.776ms | expert cache hit rate: 0.935
-(APIServer pid=27907) INFO 08-27 14:34:02 [loggers.py:271] Engine 000: Avg prompt throughput: 1.2 tokens/s, Avg generation throughput: 0.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.7%, Prefix cache hit rate: 0.0%
-(EngineCore pid=27924) INFO 08-27 14:34:05 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=1.408ms, decode.gmm1_launch=0.611ms, decode.miss_handling=8.051ms, decode.prefetch=0.001ms, decode.total=10.077ms | expert cache hit rate: 0.935
-(EngineCore pid=27924) INFO 08-27 14:34:08 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=1.337ms, decode.gmm1_launch=0.619ms, decode.miss_handling=8.837ms, decode.prefetch=0.001ms, decode.total=10.799ms | expert cache hit rate: 0.935
-(APIServer pid=27907) INFO 08-27 14:34:12 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.7%, Prefix cache hit rate: 0.0%
-(EngineCore pid=27924) INFO 08-27 14:34:12 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=1.319ms, decode.gmm1_launch=0.617ms, decode.miss_handling=11.259ms, decode.prefetch=0.001ms, decode.total=13.200ms | expert cache hit rate: 0.935
-(EngineCore pid=27924) INFO 08-27 14:34:17 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=1.549ms, decode.gmm1_launch=0.632ms, decode.miss_handling=11.722ms, decode.prefetch=0.001ms, decode.total=13.910ms | expert cache hit rate: 0.935
-(EngineCore pid=27924) INFO 08-27 14:34:20 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=2.320ms, decode.gmm1_launch=0.646ms, decode.miss_handling=8.952ms, decode.prefetch=0.001ms, decode.total=11.924ms | expert cache hit rate: 0.935
-(APIServer pid=27907) INFO 08-27 14:34:22 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.6 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.7%, Prefix cache hit rate: 0.0%
-(EngineCore pid=27924) INFO 08-27 14:34:24 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=1.146ms, decode.gmm1_launch=0.628ms, decode.miss_handling=9.060ms, decode.prefetch=0.001ms, decode.total=10.840ms | expert cache hit rate: 0.935
-(APIServer pid=27907) INFO:     127.0.0.1:45958 - "POST /v1/completions HTTP/1.1" 200 OK
-(APIServer pid=27907) INFO 08-27 14:34:32 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
-(EngineCore pid=27924) INFO 08-27 14:34:34 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=1.289ms, decode.gmm1_launch=0.624ms, decode.miss_handling=34.272ms, decode.prefetch=0.001ms, decode.total=36.192ms | expert cache hit rate: 0.935
-(EngineCore pid=27924) INFO 08-27 14:34:38 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=1.372ms, decode.gmm1_launch=0.615ms, decode.miss_handling=10.322ms, decode.prefetch=0.001ms, decode.total=12.314ms | expert cache hit rate: 0.935
-(EngineCore pid=27924) INFO 08-27 14:34:42 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=1.395ms, decode.gmm1_launch=0.647ms, decode.miss_handling=9.183ms, decode.prefetch=0.001ms, decode.total=11.231ms | expert cache hit rate: 0.935
-(APIServer pid=27907) INFO 08-27 14:34:42 [loggers.py:271] Engine 000: Avg prompt throughput: 1.2 tokens/s, Avg generation throughput: 1.6 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.7%, Prefix cache hit rate: 0.0%
-(EngineCore pid=27924) INFO 08-27 14:34:45 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=1.100ms, decode.gmm1_launch=0.637ms, decode.miss_handling=8.468ms, decode.prefetch=0.001ms, decode.total=10.211ms | expert cache hit rate: 0.935
-(EngineCore pid=27924) INFO 08-27 14:34:49 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=1.140ms, decode.gmm1_launch=0.625ms, decode.miss_handling=11.973ms, decode.prefetch=0.001ms, decode.total=13.744ms | expert cache hit rate: 0.935
-(APIServer pid=27907) INFO 08-27 14:34:52 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.7%, Prefix cache hit rate: 0.0%
-(EngineCore pid=27924) INFO 08-27 14:34:52 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=1.300ms, decode.gmm1_launch=0.630ms, decode.miss_handling=7.350ms, decode.prefetch=0.001ms, decode.total=9.285ms | expert cache hit rate: 0.935
-(EngineCore pid=27924) INFO 08-27 14:34:56 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=1.672ms, decode.gmm1_launch=0.630ms, decode.miss_handling=7.676ms, decode.prefetch=0.001ms, decode.total=9.983ms | expert cache hit rate: 0.935
-(EngineCore pid=27924) INFO 08-27 14:34:59 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=1.326ms, decode.gmm1_launch=0.634ms, decode.miss_handling=9.760ms, decode.prefetch=0.001ms, decode.total=11.727ms | expert cache hit rate: 0.935
-(APIServer pid=27907) INFO:     127.0.0.1:50774 - "POST /v1/completions HTTP/1.1" 200 OK
-(APIServer pid=27907) INFO 08-27 14:35:02 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
-(EngineCore pid=27924) INFO 08-27 14:35:10 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=1.120ms, decode.gmm1_launch=0.677ms, decode.miss_handling=37.030ms, decode.prefetch=0.001ms, decode.total=38.835ms | expert cache hit rate: 0.935
-(APIServer pid=27907) INFO 08-27 14:35:12 [loggers.py:271] Engine 000: Avg prompt throughput: 1.2 tokens/s, Avg generation throughput: 0.6 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.7%, Prefix cache hit rate: 0.0%
-(EngineCore pid=27924) INFO 08-27 14:35:14 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=0.955ms, decode.gmm1_launch=0.657ms, decode.miss_handling=10.470ms, decode.prefetch=0.001ms, decode.total=12.089ms | expert cache hit rate: 0.935
-(EngineCore pid=27924) INFO 08-27 14:35:18 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=1.134ms, decode.gmm1_launch=0.664ms, decode.miss_handling=9.761ms, decode.prefetch=0.001ms, decode.total=11.566ms | expert cache hit rate: 0.935
-(EngineCore pid=27924) INFO 08-27 14:35:22 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=1.386ms, decode.gmm1_launch=0.674ms, decode.miss_handling=10.571ms, decode.prefetch=0.001ms, decode.total=12.638ms | expert cache hit rate: 0.935
-(APIServer pid=27907) INFO 08-27 14:35:22 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.7%, Prefix cache hit rate: 0.0%
-(EngineCore pid=27924) INFO 08-27 14:35:26 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=0.999ms, decode.gmm1_launch=0.668ms, decode.miss_handling=9.773ms, decode.prefetch=0.001ms, decode.total=11.446ms | expert cache hit rate: 0.935
-(EngineCore pid=27924) INFO 08-27 14:35:30 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=1.586ms, decode.gmm1_launch=0.677ms, decode.miss_handling=10.404ms, decode.prefetch=0.001ms, decode.total=12.674ms | expert cache hit rate: 0.935
-(APIServer pid=27907) INFO 08-27 14:35:32 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.7 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.7%, Prefix cache hit rate: 0.0%
-(EngineCore pid=27924) INFO 08-27 14:35:33 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=0.867ms, decode.gmm1_launch=0.674ms, decode.miss_handling=9.926ms, decode.prefetch=0.001ms, decode.total=11.475ms | expert cache hit rate: 0.935
-(EngineCore pid=27924) INFO 08-27 14:35:37 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=0.953ms, decode.gmm1_launch=0.638ms, decode.miss_handling=10.962ms, decode.prefetch=0.001ms, decode.total=12.559ms | expert cache hit rate: 0.935
+实验结果明确：piecewise 在 310P 上是负优化，回退到 eager。数据解读：
+
+  为什么 piecewise 反而更差                                                                                                                                       
+   
+  ┌───────────────┬─────────────────┬───────────┐                                                                                                                 
+  │     指标      │ eager（预取关） │ piecewise │                                                                                                               
+  ├───────────────┼─────────────────┼───────────┤
+  │ miss_handling │ ~1ms            │ 7~37ms/层 │
+  ├───────────────┼─────────────────┼───────────┤
+  │ hit rate      │ 0.989           │ 0.935     │
+  ├───────────────┼─────────────────┼───────────┤                                                                                                                 
+  │ 吞吐          │ 3.4~4.0         │ 1.6       │
+  ├───────────────┼─────────────────┼───────────┤                                                                                                                 
+  │ 平均时延      │ ~11000ms        │ 33740ms   │                                                                                                               
+  └───────────────┴─────────────────┴───────────┘
+
+  机理：图加速后 NPU 被图回放背靠背塞满（这正是图加速的意义——消除算子间隙），但按需 miss 的 H2D 传输要走 copy stream DMA，DMA 和图回放抢 NPU 前端/带宽，每个 miss 
+  传输的墙钟时间从 ~0.8ms 膨胀到 ~10-30ms。hit rate 也因时序变化掉了一点（0.989→0.935），miss 变多 × 每个 miss 更贵 × 还在关键路径上（GMM2
+  要等传输）——三重放大。我们之前测的传输带宽 4GB/s 本来就是"NPU 半空闲"时测的，图把它变成了"NPU 满载"下的最差值。                                                 
+                                                                                                                                                                
+  也就是说：HybriMoE                                                                                                                                              
+  的按需传输模型与图加速在这个平台上结构性冲突——图让计算变快，但恰好扼杀了混合推理赖以生存的传输窗口。这是有价值的负结果，不用再往这个方向投了。
+                                                                                                                                                                  
+  回到最优配置                                                                                                                                                    
+   
+  --additional-config '{"hybrimoe_config": {"enabled": true, "npu_cache_slots_per_layer": 208, "enable_cpu_experts": false, "prefetch_size": 0, "profile_phases": 
+  true}}'                                                                                                                                                       
+
+  （graph_mode 默认就是 eager，不写或显式 "eager" 即可；槽位顺手提到 208。）                                                                                      
+   
+  阶段性结论（诚实版）                                                                                                                                            
+                                                                                                                                                                
+  经过完整分解，单芯片单并发下：                                                                                                                                  
+   
+  基线(图):  2490ms   基线(eager): 7056ms   HybriMoE(最优): ~11000ms                                                                                              
+                                                                                                                                                                
+  - vs eager 基线，HybriMoE 只差 ~1.6×，这部分就是 MoE apply 的 ~2.2ms/层 固有成本（同步+启动+miss 处理）——已接近该平台地板；
+  - vs 图加速基线差 ~4.5×，但实验证明了图加速与混合传输模型在本平台不兼容；
+  - 这 ~4200ms/请求 的剩余差距再往下抠，单项都只剩 0.2-0.5ms 量级，投入产出比已经很低。
+                                                                                                                                                                  
+  我的建议是在此收尾单并发的调优——如果业务目标是吞吐，用并发压测（MoE 主机开销被 batch 摊薄，并发 8+ 时与基线差距会大幅收窄）；如果必须用单并发，208              
+  槽+预取关+eager 就是当前最优点。
