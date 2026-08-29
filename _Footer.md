@@ -59,7 +59,7 @@ vllm serve /home-host/models/Qwen3.6-35B-A3B-w8a8/ --quantization ascend --tenso
 |           方案            |     性能     |                                                      代价 | 
 |---|---|---|
 |  A. 基线（全驻留 + FULL_DECODE_ONLY）|  5 t/s /2490ms |  专家全量 ~32GB 在 NPU，KV 空间最小——如果模型放得下，这就是最优点，HybriMoE 没有存在意义  | 
-| B. HybriMo + Eeager（当前最优）│ 3.4~4 t/s /~11000ms │ 专家缓存可压到 1/4~1/2 → KV 容量翻倍级增长（更长上下文/更高并发）|    
+| B. HybriMo + Eeager（当前最优）| 3.4~4 t/s /~11000ms |专家缓存可压到 1/4~1/2 → KV 容量翻倍级增长（更长上下文/更高并发）|   
 | C. 研究项：步边界缓存管理 + piecewise |  未知  | 把所有专家搬运挪到步与步之间（前向内零传输），miss 只走 CPU（不与 DMA争图回放窗口）——理论上可能兼得图加速与卸载，但等于重新设计缓存时序，且有实测过的 contention 风险，工作量数天起  |
   
 我的建议
