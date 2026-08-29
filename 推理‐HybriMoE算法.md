@@ -316,6 +316,15 @@ GMM — Grouped MatMul（分组矩阵乘）
   华为昇腾 Cube 单元专用的硬件优化布局：把矩阵按 16×16（或类似尺寸）的小块重新分形排布内存，使 matmul 的每次分块读取都是连续的、对齐的，充分发挥 Cube
   阵列的并行度。通过 torch_npu.npu_format_cast(weight, ACL_FORMAT_FRACTAL_NZ) 在 NPU 上转换，转换后字节顺序完全不同（形状也可能带 padding）。
 
+改动记录：
+| 阶段        | decode.total/层 |    吞吐     |         关键改动          |
+|----|----|----|----|
+| 最初              | ~13ms           | 1.0 t/s     | —                     |                                                                             
+| ND→NZ 槽位        | ~3ms            | 2.3 t/s     | NZ cast 修复 GMM 组数惩罚 |
+| 预取/CPU 开关调优 | ~2.3ms          | 3.4 t/s     | 预取关、CPU 关、192 槽    |
+| 流水线化 decode   | ~2.3ms          | 3.4 t/s     | 镜像 remap、GMM 先行     |
+| D2H pack 并行化   | ~1.4ms          | 4.2~4.5 t/s | copy 流与 GMM 并行        |
+
 当前架构与 HybriMoE 的冲突本质，及性能下限分析                                                                                                                  
                                                                                                                                                                 
   一、根本冲突：图模式要"静态"，混合推理要"动态"                                                                                                                  
