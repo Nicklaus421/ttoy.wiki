@@ -16,96 +16,201 @@ vllm serve /home-host/models/Qwen3.6-35B-A3B-w8a8/ --quantization ascend --tenso
 
 ais_bench --mode perf --models vllm_api_stream_chat --custom-dataset-data-type qa --custom-dataset-path /home-host/z00925877/nvc-26B-dataset/en_2k.jsonl --num-prompt 60 --debug
 
-(APIServer pid=42361) INFO 09-01 17:12:02 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.0 tokens/s, Running: 6 reqs, Waiting: 6 reqs, GPU KV cache usage: 83.9%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:12:02 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 0.50 tokens/s, Drafted throughput: 0.50 tokens/s, Accepted: 5 tokens, Drafted: 5 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(APIServer pid=42361) INFO 09-01 17:12:12 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 6 reqs, Waiting: 6 reqs, GPU KV cache usage: 83.9%, Prefix cache hit rate: 0.0%
-(EngineCore pid=42378) INFO 09-01 17:12:16 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.030ms, decode.gmm1_launch=0.761ms, decode.miss_handling=10.679ms, decode.prefetch=0.000ms, decode.total=11.472ms, stream.d2h_sync=22.647ms, stream.sched=0.351ms, stream.total=98.252ms, stream.wave_host=95.935ms, stream.wave_npu=1.959ms | expert cache hit rate: 0.979
-(APIServer pid=42361) INFO 09-01 17:12:22 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2.1 tokens/s, Running: 6 reqs, Waiting: 6 reqs, GPU KV cache usage: 85.5%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:12:22 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 0.50 tokens/s, Drafted throughput: 0.50 tokens/s, Accepted: 10 tokens, Drafted: 10 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(APIServer pid=42361) INFO 09-01 17:12:32 [loggers.py:271] Engine 000: Avg prompt throughput: 196.2 tokens/s, Avg generation throughput: 2.5 tokens/s, Running: 6 reqs, Waiting: 6 reqs, GPU KV cache usage: 85.5%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:12:32 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 1.20 tokens/s, Drafted throughput: 1.20 tokens/s, Accepted: 12 tokens, Drafted: 12 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(APIServer pid=42361) INFO 09-01 17:12:42 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2.4 tokens/s, Running: 6 reqs, Waiting: 6 reqs, GPU KV cache usage: 85.5%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:12:42 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 1.92, Accepted throughput: 1.10 tokens/s, Drafted throughput: 1.20 tokens/s, Accepted: 11 tokens, Drafted: 12 tokens, Per-position acceptance rate: 0.917, Avg Draft acceptance rate: 91.7%
-(APIServer pid=42361) INFO 09-01 17:12:52 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2.4 tokens/s, Running: 4 reqs, Waiting: 6 reqs, GPU KV cache usage: 58.1%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:12:52 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 1.20 tokens/s, Drafted throughput: 1.20 tokens/s, Accepted: 12 tokens, Drafted: 12 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(EngineCore pid=42378) INFO 09-01 17:12:52 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.031ms, decode.gmm1_launch=0.771ms, decode.miss_handling=13.982ms, decode.prefetch=0.000ms, decode.total=14.786ms, stream.d2h_sync=22.228ms, stream.sched=0.367ms, stream.total=81.322ms, stream.wave_host=79.263ms, stream.wave_npu=1.685ms | expert cache hit rate: 0.979
-(APIServer pid=42361) INFO 09-01 17:13:02 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.7 tokens/s, Running: 6 reqs, Waiting: 4 reqs, GPU KV cache usage: 82.3%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:13:02 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 1.75, Accepted throughput: 0.30 tokens/s, Drafted throughput: 0.40 tokens/s, Accepted: 3 tokens, Drafted: 4 tokens, Per-position acceptance rate: 0.750, Avg Draft acceptance rate: 75.0%
-(APIServer pid=42361) INFO 09-01 17:13:12 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.8 tokens/s, Running: 6 reqs, Waiting: 3 reqs, GPU KV cache usage: 80.6%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:13:12 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 0.40 tokens/s, Drafted throughput: 0.40 tokens/s, Accepted: 4 tokens, Drafted: 4 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(APIServer pid=42361) INFO 09-01 17:13:22 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 6 reqs, Waiting: 3 reqs, GPU KV cache usage: 80.6%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:13:32 [loggers.py:271] Engine 000: Avg prompt throughput: 196.6 tokens/s, Avg generation throughput: 0.9 tokens/s, Running: 7 reqs, Waiting: 2 reqs, GPU KV cache usage: 93.5%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:13:32 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 0.20 tokens/s, Drafted throughput: 0.20 tokens/s, Accepted: 4 tokens, Drafted: 4 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(EngineCore pid=42378) INFO 09-01 17:13:38 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.029ms, decode.gmm1_launch=0.680ms, decode.miss_handling=9.340ms, decode.prefetch=0.000ms, decode.total=10.052ms, stream.d2h_sync=24.108ms, stream.sched=0.384ms, stream.total=118.380ms, stream.wave_host=115.964ms, stream.wave_npu=2.024ms | expert cache hit rate: 0.979
-(APIServer pid=42361) INFO 09-01 17:13:42 [loggers.py:271] Engine 000: Avg prompt throughput: 416.2 tokens/s, Avg generation throughput: 6.3 tokens/s, Running: 6 reqs, Waiting: 2 reqs, GPU KV cache usage: 80.6%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:13:42 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 3.00 tokens/s, Drafted throughput: 3.20 tokens/s, Accepted: 30 tokens, Drafted: 32 tokens, Per-position acceptance rate: 0.938, Avg Draft acceptance rate: 93.8%
-(APIServer pid=42361) INFO 09-01 17:13:52 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 6 reqs, Waiting: 2 reqs, GPU KV cache usage: 80.6%, Prefix cache hit rate: 0.0%
-(EngineCore pid=42378) INFO 09-01 17:13:57 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.056ms, decode.gmm1_launch=1.292ms, decode.miss_handling=16.267ms, decode.prefetch=0.000ms, decode.total=17.620ms, stream.d2h_sync=6.424ms, stream.sched=0.109ms, stream.total=39.641ms, stream.wave_host=38.859ms, stream.wave_npu=0.670ms | expert cache hit rate: 0.979
-(APIServer pid=42361) INFO 09-01 17:14:02 [loggers.py:271] Engine 000: Avg prompt throughput: 193.5 tokens/s, Avg generation throughput: 9.2 tokens/s, Running: 6 reqs, Waiting: 1 reqs, GPU KV cache usage: 79.0%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:14:02 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 2.20 tokens/s, Drafted throughput: 2.35 tokens/s, Accepted: 44 tokens, Drafted: 47 tokens, Per-position acceptance rate: 0.936, Avg Draft acceptance rate: 93.6%
-(APIServer pid=42361) INFO 09-01 17:14:12 [loggers.py:271] Engine 000: Avg prompt throughput: 193.6 tokens/s, Avg generation throughput: 2.5 tokens/s, Running: 7 reqs, Waiting: 0 reqs, GPU KV cache usage: 91.9%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:14:12 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 1.20 tokens/s, Drafted throughput: 1.20 tokens/s, Accepted: 12 tokens, Drafted: 12 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(EngineCore pid=42378) INFO 09-01 17:14:14 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.055ms, decode.gmm1_launch=1.290ms, decode.miss_handling=13.946ms, decode.prefetch=0.000ms, decode.total=15.296ms, stream.d2h_sync=6.540ms, stream.sched=0.108ms, stream.total=36.535ms, stream.wave_host=35.800ms, stream.wave_npu=0.625ms | expert cache hit rate: 0.979
-(EngineCore pid=42378) INFO 09-01 17:14:19 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.067ms, decode.gmm1_launch=1.524ms, decode.miss_handling=13.121ms, decode.prefetch=0.001ms, decode.total=14.718ms | expert cache hit rate: 0.979
-(APIServer pid=42361) INFO 09-01 17:14:22 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 15.2 tokens/s, Running: 7 reqs, Waiting: 0 reqs, GPU KV cache usage: 91.9%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:14:22 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 1.97, Accepted throughput: 7.50 tokens/s, Drafted throughput: 7.70 tokens/s, Accepted: 75 tokens, Drafted: 77 tokens, Per-position acceptance rate: 0.974, Avg Draft acceptance rate: 97.4%
-(EngineCore pid=42378) INFO 09-01 17:14:25 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.067ms, decode.gmm1_launch=1.534ms, decode.miss_handling=16.216ms, decode.prefetch=0.001ms, decode.total=17.822ms | expert cache hit rate: 0.979
-(EngineCore pid=42378) INFO 09-01 17:14:30 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.067ms, decode.gmm1_launch=1.550ms, decode.miss_handling=11.419ms, decode.prefetch=0.001ms, decode.total=13.042ms | expert cache hit rate: 0.979
-(APIServer pid=42361) INFO 09-01 17:14:32 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 16.8 tokens/s, Running: 7 reqs, Waiting: 0 reqs, GPU KV cache usage: 91.9%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:14:32 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 8.40 tokens/s, Drafted throughput: 8.40 tokens/s, Accepted: 84 tokens, Drafted: 84 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(EngineCore pid=42378) INFO 09-01 17:14:36 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.064ms, decode.gmm1_launch=1.516ms, decode.miss_handling=14.672ms, decode.prefetch=0.001ms, decode.total=16.258ms | expert cache hit rate: 0.979
-(EngineCore pid=42378) INFO 09-01 17:14:40 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.065ms, decode.gmm1_launch=1.529ms, decode.miss_handling=11.606ms, decode.prefetch=0.001ms, decode.total=13.205ms | expert cache hit rate: 0.979
-(APIServer pid=42361) INFO 09-01 17:14:42 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 18.2 tokens/s, Running: 7 reqs, Waiting: 0 reqs, GPU KV cache usage: 91.9%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:14:42 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 9.10 tokens/s, Drafted throughput: 9.10 tokens/s, Accepted: 91 tokens, Drafted: 91 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(EngineCore pid=42378) INFO 09-01 17:14:46 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.068ms, decode.gmm1_launch=1.531ms, decode.miss_handling=14.900ms, decode.prefetch=0.001ms, decode.total=16.505ms | expert cache hit rate: 0.979
-(EngineCore pid=42378) INFO 09-01 17:14:51 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.066ms, decode.gmm1_launch=1.527ms, decode.miss_handling=13.839ms, decode.prefetch=0.001ms, decode.total=15.437ms | expert cache hit rate: 0.979
-(APIServer pid=42361) INFO 09-01 17:14:52 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 16.8 tokens/s, Running: 7 reqs, Waiting: 0 reqs, GPU KV cache usage: 91.9%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:14:52 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 8.40 tokens/s, Drafted throughput: 8.40 tokens/s, Accepted: 84 tokens, Drafted: 84 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(EngineCore pid=42378) INFO 09-01 17:14:56 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.067ms, decode.gmm1_launch=1.524ms, decode.miss_handling=13.026ms, decode.prefetch=0.001ms, decode.total=14.622ms | expert cache hit rate: 0.979
-(EngineCore pid=42378) INFO 09-01 17:15:02 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.065ms, decode.gmm1_launch=1.523ms, decode.miss_handling=13.620ms, decode.prefetch=0.001ms, decode.total=15.214ms | expert cache hit rate: 0.979
-(APIServer pid=42361) INFO 09-01 17:15:02 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 16.8 tokens/s, Running: 7 reqs, Waiting: 0 reqs, GPU KV cache usage: 93.5%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:15:02 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 8.40 tokens/s, Drafted throughput: 8.40 tokens/s, Accepted: 84 tokens, Drafted: 84 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(EngineCore pid=42378) INFO 09-01 17:15:07 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.065ms, decode.gmm1_launch=1.517ms, decode.miss_handling=13.585ms, decode.prefetch=0.001ms, decode.total=15.173ms | expert cache hit rate: 0.979
-(EngineCore pid=42378) INFO 09-01 17:15:11 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.068ms, decode.gmm1_launch=1.501ms, decode.miss_handling=10.446ms, decode.prefetch=0.001ms, decode.total=12.020ms | expert cache hit rate: 0.979
-(APIServer pid=42361) INFO 09-01 17:15:12 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 17.1 tokens/s, Running: 6 reqs, Waiting: 0 reqs, GPU KV cache usage: 79.0%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:15:12 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 8.60 tokens/s, Drafted throughput: 8.60 tokens/s, Accepted: 86 tokens, Drafted: 86 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(EngineCore pid=42378) INFO 09-01 17:15:16 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.067ms, decode.gmm1_launch=1.512ms, decode.miss_handling=12.130ms, decode.prefetch=0.001ms, decode.total=13.716ms | expert cache hit rate: 0.979
-(EngineCore pid=42378) INFO 09-01 17:15:22 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.001ms, decode.d2h_sync=0.065ms, decode.gmm1_launch=1.512ms, decode.miss_handling=14.443ms, decode.prefetch=0.001ms, decode.total=16.026ms | expert cache hit rate: 0.979
-(APIServer pid=42361) INFO 09-01 17:15:22 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 15.6 tokens/s, Running: 6 reqs, Waiting: 0 reqs, GPU KV cache usage: 79.0%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:15:22 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 7.80 tokens/s, Drafted throughput: 7.80 tokens/s, Accepted: 78 tokens, Drafted: 78 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(EngineCore pid=42378) INFO 09-01 17:15:27 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.068ms, decode.gmm1_launch=1.507ms, decode.miss_handling=16.351ms, decode.prefetch=0.001ms, decode.total=17.932ms | expert cache hit rate: 0.979
-(APIServer pid=42361) INFO 09-01 17:15:32 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 13.2 tokens/s, Running: 6 reqs, Waiting: 0 reqs, GPU KV cache usage: 79.0%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:15:32 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 6.60 tokens/s, Drafted throughput: 6.60 tokens/s, Accepted: 66 tokens, Drafted: 66 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(EngineCore pid=42378) INFO 09-01 17:15:33 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.065ms, decode.gmm1_launch=1.493ms, decode.miss_handling=15.829ms, decode.prefetch=0.001ms, decode.total=17.393ms | expert cache hit rate: 0.979
-(EngineCore pid=42378) INFO 09-01 17:15:38 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.066ms, decode.gmm1_launch=1.515ms, decode.miss_handling=13.510ms, decode.prefetch=0.001ms, decode.total=15.097ms | expert cache hit rate: 0.979
-(APIServer pid=42361) INFO 09-01 17:15:42 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 14.4 tokens/s, Running: 6 reqs, Waiting: 0 reqs, GPU KV cache usage: 79.0%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:15:42 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 7.20 tokens/s, Drafted throughput: 7.20 tokens/s, Accepted: 72 tokens, Drafted: 72 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(EngineCore pid=42378) INFO 09-01 17:15:44 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.065ms, decode.gmm1_launch=1.489ms, decode.miss_handling=14.011ms, decode.prefetch=0.001ms, decode.total=15.570ms | expert cache hit rate: 0.979
-(EngineCore pid=42378) INFO 09-01 17:15:49 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.065ms, decode.gmm1_launch=1.505ms, decode.miss_handling=13.830ms, decode.prefetch=0.001ms, decode.total=15.406ms | expert cache hit rate: 0.979
-(APIServer pid=42361) INFO 09-01 17:15:52 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 13.2 tokens/s, Running: 6 reqs, Waiting: 0 reqs, GPU KV cache usage: 79.0%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:15:52 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 6.60 tokens/s, Drafted throughput: 6.60 tokens/s, Accepted: 66 tokens, Drafted: 66 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(EngineCore pid=42378) INFO 09-01 17:15:55 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.068ms, decode.gmm1_launch=1.526ms, decode.miss_handling=14.683ms, decode.prefetch=0.001ms, decode.total=16.282ms | expert cache hit rate: 0.979
-(EngineCore pid=42378) INFO 09-01 17:16:00 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.067ms, decode.gmm1_launch=1.535ms, decode.miss_handling=12.700ms, decode.prefetch=0.001ms, decode.total=14.308ms | expert cache hit rate: 0.979
-(APIServer pid=42361) INFO 09-01 17:16:02 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 16.8 tokens/s, Running: 6 reqs, Waiting: 0 reqs, GPU KV cache usage: 79.0%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:16:02 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 8.40 tokens/s, Drafted throughput: 8.40 tokens/s, Accepted: 84 tokens, Drafted: 84 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(EngineCore pid=42378) INFO 09-01 17:16:04 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.068ms, decode.gmm1_launch=1.513ms, decode.miss_handling=11.782ms, decode.prefetch=0.001ms, decode.total=13.369ms | expert cache hit rate: 0.979
-(EngineCore pid=42378) INFO 09-01 17:16:10 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.069ms, decode.gmm1_launch=1.527ms, decode.miss_handling=15.293ms, decode.prefetch=0.001ms, decode.total=16.895ms | expert cache hit rate: 0.979
-(APIServer pid=42361) INFO 09-01 17:16:12 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 13.2 tokens/s, Running: 6 reqs, Waiting: 0 reqs, GPU KV cache usage: 80.6%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:16:12 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 6.60 tokens/s, Drafted throughput: 6.60 tokens/s, Accepted: 66 tokens, Drafted: 66 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(EngineCore pid=42378) INFO 09-01 17:16:15 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.066ms, decode.gmm1_launch=1.514ms, decode.miss_handling=11.717ms, decode.prefetch=0.001ms, decode.total=13.302ms | expert cache hit rate: 0.979
-(EngineCore pid=42378) INFO 09-01 17:16:21 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.067ms, decode.gmm1_launch=1.524ms, decode.miss_handling=15.105ms, decode.prefetch=0.001ms, decode.total=16.702ms | expert cache hit rate: 0.980
-(APIServer pid=42361) INFO 09-01 17:16:22 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 14.4 tokens/s, Running: 6 reqs, Waiting: 0 reqs, GPU KV cache usage: 83.9%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:16:22 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 7.20 tokens/s, Drafted throughput: 7.20 tokens/s, Accepted: 72 tokens, Drafted: 72 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(EngineCore pid=42378) INFO 09-01 17:16:26 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.066ms, decode.gmm1_launch=1.509ms, decode.miss_handling=12.462ms, decode.prefetch=0.001ms, decode.total=14.044ms | expert cache hit rate: 0.980
-(EngineCore pid=42378) INFO 09-01 17:16:31 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.066ms, decode.gmm1_launch=1.518ms, decode.miss_handling=13.271ms, decode.prefetch=0.001ms, decode.total=14.860ms | expert cache hit rate: 0.980
-(APIServer pid=42361) INFO 09-01 17:16:32 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 15.6 tokens/s, Running: 6 reqs, Waiting: 0 reqs, GPU KV cache usage: 83.9%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:16:32 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 7.80 tokens/s, Drafted throughput: 7.80 tokens/s, Accepted: 78 tokens, Drafted: 78 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(EngineCore pid=42378) INFO 09-01 17:16:36 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.065ms, decode.gmm1_launch=1.539ms, decode.miss_handling=12.631ms, decode.prefetch=0.001ms, decode.total=14.241ms | expert cache hit rate: 0.980
-(EngineCore pid=42378) INFO 09-01 17:16:41 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.067ms, decode.gmm1_launch=1.536ms, decode.miss_handling=12.115ms, decode.prefetch=0.001ms, decode.total=13.724ms | expert cache hit rate: 0.980
-(APIServer pid=42361) INFO 09-01 17:16:42 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 15.6 tokens/s, Running: 5 reqs, Waiting: 0 reqs, GPU KV cache usage: 71.0%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:16:42 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 7.80 tokens/s, Drafted throughput: 7.80 tokens/s, Accepted: 78 tokens, Drafted: 78 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(EngineCore pid=42378) INFO 09-01 17:16:45 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.069ms, decode.gmm1_launch=1.796ms, decode.miss_handling=7.674ms, decode.prefetch=0.001ms, decode.total=9.545ms | expert cache hit rate: 0.980
-(EngineCore pid=42378) INFO 09-01 17:16:48 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=0.000ms, decode.d2h_sync=0.062ms, decode.gmm1_launch=1.658ms, decode.miss_handling=3.060ms, decode.prefetch=0.001ms, decode.total=4.786ms | expert cache hit rate: 0.980
-(APIServer pid=42361) INFO 09-01 17:16:52 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 7.9 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
-(APIServer pid=42361) INFO 09-01 17:16:52 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 4.00 tokens/s, Drafted throughput: 4.00 tokens/s, Accepted: 40 tokens, Drafted: 40 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
+(APIServer pid=43843) INFO 09-02 07:58:00 [model.py:611] Resolved architecture: Qwen3_5MoeForConditionalGeneration
+(APIServer pid=43843) WARNING 09-02 07:58:00 [model.py:2083] Casting torch.bfloat16 to torch.float16.
+(APIServer pid=43843) INFO 09-02 07:58:00 [model.py:1745] Using max model len 3096
+(APIServer pid=43843) WARNING 09-02 07:58:00 [speculative.py:551] method `qwen3_5_mtp` is deprecated and replaced with mtp.
+(APIServer pid=43843) INFO 09-02 07:58:00 [model.py:611] Resolved architecture: Qwen3_5MoeMTP
+(APIServer pid=43843) WARNING 09-02 07:58:00 [model.py:2083] Casting torch.bfloat16 to torch.float16.
+(APIServer pid=43843) INFO 09-02 07:58:00 [model.py:1745] Using max model len 262144
+(APIServer pid=43843) INFO 09-02 07:58:00 [speculative.py:885] Overriding draft model max model len from 262144 to 3096
+(APIServer pid=43843) `Qwen2VLImageProcessorFast` is deprecated. The `Fast` suffix for image processors has been removed; use `Qwen2VLImageProcessor` instead.
+(APIServer pid=43843) INFO 09-02 07:58:00 [patch_mamba_config_310.py:80] Setting attention block size to 1152 tokens to ensure that attention page size is >= mamba page size.
+(APIServer pid=43843) INFO 09-02 07:58:00 [patch_mamba_config_310.py:95] Padding mamba page size by 9.09% to ensure that mamba page size and attention page size are exactly equal.
+(APIServer pid=43843) INFO 09-02 07:58:00 [vllm.py:999] Asynchronous scheduling is enabled.
+(APIServer pid=43843) INFO 09-02 07:58:00 [kernel.py:270] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+(APIServer pid=43843) WARNING 09-02 07:58:00 [vllm.py:1597] max_num_scheduled_tokens is set to 2048 based on the speculative decoding settings. This may lead to suboptimal performance. Consider increasing max_num_batched_tokens to accommodate the additional draft token slots, or decrease num_speculative_tokens or max_num_seqs.
+(APIServer pid=43843) WARNING 09-02 07:58:00 [platform.py:1092] GPU-specific parameter is not supported on Ascend. parameter=disable_cascade_attn, value=True, action: resetting to False.
+(APIServer pid=43843) WARNING 09-02 07:58:00 [platform.py:1150] Speculative quantization is set but Ascend automatically uses the main model's quantization method. parameter=quantization, action: resetting to None. 
+(APIServer pid=43843) INFO 09-02 07:58:00 [platform.py:1302] The timeout interval of the HCCL operator is 1836s. Timeout in seconds for execute_model RPC calls in multiprocessing must be greater than 1836s, Set VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS=3000
+(APIServer pid=43843) WARNING 09-02 07:58:00 [ascend_config.py:654] npugraph_ex is not supported on Ascend 310P. Disabling it.
+(APIServer pid=43843) INFO 09-02 07:58:00 [ascend_config.py:903] Dynamic EPLB is False
+(APIServer pid=43843) INFO 09-02 07:58:00 [ascend_config.py:904] The number of redundant experts is 0
+(APIServer pid=43843) INFO 09-02 07:58:00 [platform.py:535] HybriMoE is enabled: forcing eager mode because the hybrid CPU-NPU MoE forward contains host synchronization that cannot be graph-captured.
+(APIServer pid=43843) INFO 09-02 07:58:00 [platform.py:544] Compilation disabled, using eager mode by default
+(APIServer pid=43843) INFO 09-02 07:58:00 [platform.py:815] Set PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
+(APIServer pid=43843) INFO 09-02 07:58:00 [compilation.py:321] Enabled custom fusions: norm_quant, act_quant
+(APIServer pid=43843) INFO 09-02 07:58:03 [registry.py:134] All limits of multimodal modalities supported by the model are set to 0, running in text-only mode.
+[W902 07:58:09.670559180 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+INFO 09-02 07:58:14 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 09-02 07:58:14 [__init__.py:46] - ascend -> vllm_ascend:register
+INFO 09-02 07:58:14 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 09-02 07:58:14 [__init__.py:238] Platform plugin ascend is activated
+INFO 09-02 07:58:14 [platform.py:62] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet.
+INFO 09-02 07:58:22 [importing.py:81] Triton not installed or not compatible; certain GPU-related functions will not be available.
+(EngineCore pid=43860) 2026-09-02 07:58:25,844 - 43860 - ServiceProfiler - INFO - VLLM_USE_V1 not set, auto-detected via vLLM 0.23.0+empty: default 1
+(EngineCore pid=43860) INFO 09-02 07:58:25 [__init__.py:115] Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+(EngineCore pid=43860) INFO 09-02 07:58:25 [__init__.py:115] Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+(EngineCore pid=43860) INFO 09-02 07:58:25 [core.py:113] Initializing a V1 LLM engine (v0.23.0) with config: model='/home-host/models/Qwen3.6-35B-A3B-w8a8/', speculative_config=SpeculativeConfig(method='mtp', model='/home-host/models/Qwen3.6-35B-A3B-w8a8/', num_spec_tokens=1), tokenizer='/home-host/models/Qwen3.6-35B-A3B-w8a8/', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=3096, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=True, quantization=ascend, quantization_config=None, enforce_eager=True, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=npu, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=Qwen3-5, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'vllm_ascend.compilation.compiler_interface.AscendCompiler', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [2048], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native']), enable_flashinfer_autotune=True, moe_backend='auto', linear_backend='auto')
+(EngineCore pid=43860) `Qwen2VLImageProcessorFast` is deprecated. The `Fast` suffix for image processors has been removed; use `Qwen2VLImageProcessor` instead.
+(EngineCore pid=43860) INFO 09-02 07:58:28 [registry.py:134] All limits of multimodal modalities supported by the model are set to 0, running in text-only mode.
+(EngineCore pid=43860) INFO 09-02 07:58:29 [ascend_config.py:903] Dynamic EPLB is False
+(EngineCore pid=43860) INFO 09-02 07:58:29 [ascend_config.py:904] The number of redundant experts is 0
+[W902 07:58:35.741640380 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+(EngineCore pid=43860) INFO 09-02 07:58:41 [parallel_state.py:1568] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://135.30.72.115:44769 backend=hccl
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+(EngineCore pid=43860) INFO 09-02 07:58:41 [parallel_state.py:1903] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank 0, EPLB rank N/A
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[rank0]:[W902 07:58:41.060612360 NPUCachingAllocator.cpp:202] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())
+(EngineCore pid=43860) WARNING 09-02 07:58:42 [__init__.py:204] min_p and logit_bias parameters won't work with speculative decoding.
+(EngineCore pid=43860) WARNING 09-02 07:58:42 [__init__.py:204] min_p and logit_bias parameters won't work with speculative decoding.
+(EngineCore pid=43860) INFO 09-02 07:58:42 [model_runner_310p.py:102] Weight layout uses FRACTAL_NZ.
+(EngineCore pid=43860) INFO 09-02 07:58:42 [worker_310p.py:40] Using NPUWorker310 and NPUModelRunner310.
+(EngineCore pid=43860) INFO 09-02 07:58:42 [model_runner_v1.py:3718] Starting to load model /home-host/models/Qwen3.6-35B-A3B-w8a8/...
+(EngineCore pid=43860) INFO 09-02 07:58:42 [modelslim_config.py:543] Applied hf_to_vllm_mapper to quant_description keys
+(EngineCore pid=43860) INFO 09-02 07:58:42 [interface.py:301] Using default backend AttentionBackendEnum.TORCH_SDPA for vit attention
+(EngineCore pid=43860) INFO 09-02 07:58:42 [mm_encoder_attention.py:372] Using AttentionBackendEnum.TORCH_SDPA for MMEncoderAttention.
+(EngineCore pid=43860) INFO 09-02 07:58:43 [qwen_gdn_linear_attn.py:228] Using Triton/FLA GDN prefill kernel (requested=auto, head_k_dim=128).
+(EngineCore pid=43860) INFO 09-02 07:58:43 [modelslim_config.py:73] Using vLLM Ascend ModelSlim quantization.
+(EngineCore pid=43860) INFO 09-02 07:58:51 [weight_utils.py:922] Filesystem type for checkpoints: EXT4. Checkpoint size: 37.04 GiB. Available RAM: 868.87 GiB.
+(EngineCore pid=43860) INFO 09-02 07:58:51 [weight_utils.py:945] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/10 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards:  10% Completed | 1/10 [00:03<00:33,  3.76s/it]
+Loading safetensors checkpoint shards:  20% Completed | 2/10 [00:08<00:35,  4.44s/it]
+Loading safetensors checkpoint shards:  30% Completed | 3/10 [00:13<00:32,  4.64s/it]
+Loading safetensors checkpoint shards:  40% Completed | 4/10 [00:18<00:27,  4.64s/it]
+Loading safetensors checkpoint shards:  50% Completed | 5/10 [00:23<00:23,  4.70s/it]
+Loading safetensors checkpoint shards:  60% Completed | 6/10 [00:27<00:18,  4.67s/it]
+Loading safetensors checkpoint shards:  70% Completed | 7/10 [00:32<00:13,  4.65s/it]
+Loading safetensors checkpoint shards:  80% Completed | 8/10 [00:36<00:09,  4.65s/it]
+Loading safetensors checkpoint shards:  90% Completed | 9/10 [00:38<00:03,  3.79s/it]
+Loading safetensors checkpoint shards: 100% Completed | 10/10 [00:42<00:00,  3.65s/it]
+Loading safetensors checkpoint shards: 100% Completed | 10/10 [00:42<00:00,  4.21s/it]
+(EngineCore pid=43860) 
+(EngineCore pid=43860) INFO 09-02 07:59:33 [default_loader.py:397] Loading weights took 42.19 seconds
+(EngineCore pid=43860) INFO 09-02 07:59:36 [fused_moe.py:205] HybriMoE layer language_model.model.layers.0.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:36 [fused_moe.py:205] HybriMoE layer language_model.model.layers.1.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:36 [fused_moe.py:205] HybriMoE layer language_model.model.layers.2.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:36 [fused_moe.py:205] HybriMoE layer language_model.model.layers.3.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:36 [fused_moe.py:205] HybriMoE layer language_model.model.layers.4.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:36 [fused_moe.py:205] HybriMoE layer language_model.model.layers.5.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:36 [fused_moe.py:205] HybriMoE layer language_model.model.layers.6.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:36 [fused_moe.py:205] HybriMoE layer language_model.model.layers.7.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:37 [fused_moe.py:205] HybriMoE layer language_model.model.layers.8.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:37 [fused_moe.py:205] HybriMoE layer language_model.model.layers.9.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:37 [fused_moe.py:205] HybriMoE layer language_model.model.layers.10.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:37 [fused_moe.py:205] HybriMoE layer language_model.model.layers.11.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:37 [fused_moe.py:205] HybriMoE layer language_model.model.layers.12.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:37 [fused_moe.py:205] HybriMoE layer language_model.model.layers.13.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:37 [fused_moe.py:205] HybriMoE layer language_model.model.layers.14.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:37 [fused_moe.py:205] HybriMoE layer language_model.model.layers.15.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:37 [fused_moe.py:205] HybriMoE layer language_model.model.layers.16.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:37 [fused_moe.py:205] HybriMoE layer language_model.model.layers.17.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:37 [fused_moe.py:205] HybriMoE layer language_model.model.layers.18.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:37 [fused_moe.py:205] HybriMoE layer language_model.model.layers.19.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:37 [fused_moe.py:205] HybriMoE layer language_model.model.layers.20.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:38 [fused_moe.py:205] HybriMoE layer language_model.model.layers.21.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:38 [fused_moe.py:205] HybriMoE layer language_model.model.layers.22.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:38 [fused_moe.py:205] HybriMoE layer language_model.model.layers.23.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:38 [fused_moe.py:205] HybriMoE layer language_model.model.layers.24.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:38 [fused_moe.py:205] HybriMoE layer language_model.model.layers.25.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:38 [fused_moe.py:205] HybriMoE layer language_model.model.layers.26.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:38 [fused_moe.py:205] HybriMoE layer language_model.model.layers.27.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:38 [fused_moe.py:205] HybriMoE layer language_model.model.layers.28.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:38 [fused_moe.py:205] HybriMoE layer language_model.model.layers.29.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:38 [fused_moe.py:205] HybriMoE layer language_model.model.layers.30.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:38 [fused_moe.py:205] HybriMoE layer language_model.model.layers.31.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:38 [fused_moe.py:205] HybriMoE layer language_model.model.layers.32.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:39 [fused_moe.py:205] HybriMoE layer language_model.model.layers.33.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:39 [fused_moe.py:205] HybriMoE layer language_model.model.layers.34.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:39 [fused_moe.py:205] HybriMoE layer language_model.model.layers.35.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:39 [fused_moe.py:205] HybriMoE layer language_model.model.layers.36.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:39 [fused_moe.py:205] HybriMoE layer language_model.model.layers.37.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:39 [fused_moe.py:205] HybriMoE layer language_model.model.layers.38.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:39 [fused_moe.py:205] HybriMoE layer language_model.model.layers.39.mlp.experts: 256 experts, 256 NPU cache slots
+(EngineCore pid=43860) INFO 09-02 07:59:39 [model_runner_v1.py:3743] Loading drafter model...
+(EngineCore pid=43860) INFO 09-02 07:59:39 [vllm.py:999] Asynchronous scheduling is enabled.
+(EngineCore pid=43860) WARNING 09-02 07:59:39 [vllm.py:1023] Disabling cascade attention (not yet compatible with async speculative decoding).
+(EngineCore pid=43860) WARNING 09-02 07:59:39 [vllm.py:1055] Enforce eager set, disabling torch.compile and CUDAGraphs. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none
+(EngineCore pid=43860) WARNING 09-02 07:59:39 [vllm.py:1097] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(EngineCore pid=43860) INFO 09-02 07:59:39 [kernel.py:270] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+(EngineCore pid=43860) WARNING 09-02 07:59:39 [vllm.py:1597] max_num_scheduled_tokens is set to 2048 based on the speculative decoding settings. This may lead to suboptimal performance. Consider increasing max_num_batched_tokens to accommodate the additional draft token slots, or decrease num_speculative_tokens or max_num_seqs.
+(EngineCore pid=43860) INFO 09-02 07:59:39 [vllm.py:1273] Cudagraph is disabled under eager mode
+(EngineCore pid=43860) WARNING 09-02 07:59:39 [platform.py:1092] GPU-specific parameter is not supported on Ascend. parameter=disable_cascade_attn, value=True, action: resetting to False.
+(EngineCore pid=43860) INFO 09-02 07:59:39 [platform.py:1302] The timeout interval of the HCCL operator is 1836s. Timeout in seconds for execute_model RPC calls in multiprocessing must be greater than 1836s, Set VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS=3000
+(EngineCore pid=43860) INFO 09-02 07:59:39 [ascend_config.py:903] Dynamic EPLB is False
+(EngineCore pid=43860) INFO 09-02 07:59:39 [ascend_config.py:904] The number of redundant experts is 0
+(EngineCore pid=43860) INFO 09-02 07:59:39 [platform.py:535] HybriMoE is enabled: forcing eager mode because the hybrid CPU-NPU MoE forward contains host synchronization that cannot be graph-captured.
+(EngineCore pid=43860) INFO 09-02 07:59:39 [platform.py:544] Compilation disabled, using eager mode by default
+(EngineCore pid=43860) INFO 09-02 07:59:39 [platform.py:815] Set PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
+(EngineCore pid=43860) INFO 09-02 07:59:39 [compilation.py:321] Enabled custom fusions: norm_quant, act_quant
+(EngineCore pid=43860) INFO 09-02 07:59:39 [llm_base_proposer.py:305] [spec_decode/base] Loading draft model: method=mtp, load_format=None, model=/home-host/models/Qwen3.6-35B-A3B-w8a8/
+(EngineCore pid=43860) INFO 09-02 07:59:39 [weight_utils.py:922] Filesystem type for checkpoints: EXT4. Checkpoint size: 37.04 GiB. Available RAM: 866.45 GiB.
+Loading safetensors checkpoint shards:   0% Completed | 0/10 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards:  10% Completed | 1/10 [00:00<00:04,  1.88it/s]
+Loading safetensors checkpoint shards:  20% Completed | 2/10 [00:01<00:04,  1.65it/s]
+Loading safetensors checkpoint shards:  30% Completed | 3/10 [00:01<00:04,  1.58it/s]
+Loading safetensors checkpoint shards:  40% Completed | 4/10 [00:02<00:03,  1.54it/s]
+Loading safetensors checkpoint shards:  50% Completed | 5/10 [00:03<00:03,  1.52it/s]
+Loading safetensors checkpoint shards:  60% Completed | 6/10 [00:03<00:02,  1.52it/s]
+Loading safetensors checkpoint shards:  70% Completed | 7/10 [00:04<00:01,  1.52it/s]
+Loading safetensors checkpoint shards:  80% Completed | 8/10 [00:05<00:01,  1.51it/s]
+Loading safetensors checkpoint shards:  90% Completed | 9/10 [00:07<00:01,  1.14s/it]
+Loading safetensors checkpoint shards: 100% Completed | 10/10 [00:10<00:00,  1.71s/it]
+Loading safetensors checkpoint shards: 100% Completed | 10/10 [00:10<00:00,  1.04s/it]
+(EngineCore pid=43860) 
+(EngineCore pid=43860) INFO 09-02 07:59:50 [default_loader.py:397] Loading weights took 10.43 seconds
+E0902 07:59:50.487279 43860 ../torch_npu/csrc/core/npu/NPUCachingAllocator.cpp:1332] NPU out of memory. Tried to allocate 1.00 GiB (NPU 0; 43.18 GiB total capacity; 41.03 GiB already allocated; 41.03 GiB current active; 706.31 MiB free; 41.17 GiB reserved in total by PyTorch).If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195] EngineCore failed to start.
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195] Traceback (most recent call last):
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 1164, in run_engine_core
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]   File "/vllm-workspace/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 930, in __init__
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]     super().__init__(
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 122, in __init__
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]     self.model_executor = executor_class(vllm_config)
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]   File "/vllm-workspace/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/executor/abstract.py", line 109, in __init__
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]     self._init_executor()
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]   File "/vllm-workspace/vllm/vllm/v1/executor/uniproc_executor.py", line 68, in _init_executor
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]     self.driver_worker.load_model()
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/worker/worker.py", line 692, in load_model
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]     self.model_runner.load_model()
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/model_runner_310p.py", line 113, in load_model
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]     super().load_model()
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/worker/model_runner_v1.py", line 3747, in load_model
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]     self.drafter.load_model(self.model)
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/spec_decode/llm_base_proposer.py", line 325, in load_model
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]     self.model = self._get_model()
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]                  ^^^^^^^^^^^^^^^^^
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/spec_decode/llm_base_proposer.py", line 312, in _get_model
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]     model = get_model(
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]             ^^^^^^^^^^
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/model_loader/__init__.py", line 143, in get_model
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]     return loader.load_model(
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]            ^^^^^^^^^^^^^^^^^^
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]   File "/vllm-workspace/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]   File "/vllm-workspace/vllm/vllm/model_executor/model_loader/base_loader.py", line 80, in load_model
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]     process_weights_after_loading(model, model_config, target_device)
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/patch/worker/patch_process_weights_after_loading.py", line 36, in ascend_process_weights_after_loading
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]     quant_method.process_weights_after_loading(module)
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]   File "/vllm-workspace/vllm-ascend/vllm_ascend/_310p/fused_moe/fused_moe.py", line 70, in process_weights_after_loading
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]     w13_data = self._maybe_pad_weight(layer.w13_weight.data).transpose(1, 2).contiguous()
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195]                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=43860) ERROR 09-02 07:59:51 [core.py:1195] torch.OutOfMemoryError: NPU out of memory. Tried to allocate 1.00 GiB (NPU 0; 43.18 GiB total capacity; 41.03 GiB already allocated; 41.03 GiB current active; 706.31 MiB free; 41.17 GiB reserved in total by PyTorch).If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.
 
