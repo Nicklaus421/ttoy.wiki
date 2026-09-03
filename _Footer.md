@@ -16,11 +16,6 @@ vllm serve /home-host/models/Qwen3.6-35B-A3B-w8a8/ --quantization ascend --tenso
 
 ais_bench --mode perf --models vllm_api_stream_chat --custom-dataset-data-type qa --custom-dataset-path /home-host/z00925877/nvc-26B-dataset/en_2k.jsonl --num-prompt 60 --debug
 
- python3 -c "                                                                                                                                                    
-  import json,glob                                                                                                                                              
-  for f in glob.glob('/home-host/models/Qwen3.6-35B-A3B-w8a8/*quant*.json'):
-      d=json.load(open(f))                                                                                                                                        
-      ks=[k for k in (d.get('quant_description',d)) if 'mtp' in k]
-      print(f, len(ks), ks[:5])                                                                                                                                   
-  "  
+/home-host/models/Qwen3.6-35B-A3B-w8a8/quant_model_weights.safetensors.index.json 0 []
+/home-host/models/Qwen3.6-35B-A3B-w8a8/quant_model_description.json 785 ['mtp.pre_fc_norm_embedding.weight', 'mtp.pre_fc_norm_hidden.weight', 'mtp.fc.weight', 'mtp.layers.0.self_attn.q_proj.weight', 'mtp.layers.0.self_attn.k_proj.weight']
 
