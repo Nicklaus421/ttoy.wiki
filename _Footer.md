@@ -8,34 +8,18 @@ vllm serve /home-host/models/Qwen3.6-35B-A3B-w8a8/ --quantization ascend --tenso
 
 
 
-(EngineCore pid=15980) INFO 09-07 13:53:07 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=1.346ms, decode.d2h_sync=0.077ms, decode.gmm1_launch=1.510ms, decode.miss_handling=0.517ms, decode.prefetch=0.001ms, decode.total=3.456ms, stream.d2h_sync=6.769ms, stream.sched=0.138ms, stream.total=38.977ms, stream.wave_host=0.898ms, stream.wave_npu=37.939ms, xfer.mirror_event=0.476ms, xfer.nz_cast=0.065ms, xfer.scales=0.050ms, xfer.slot_copy=0.230ms, xfer.staging_h2d=0.063ms, xfer.victim=0.098ms | expert cache hit rate: 0.974
-(APIServer pid=15963) INFO 09-07 13:53:08 [loggers.py:271] Engine 000: Avg prompt throughput: 208.5 tokens/s, Avg generation throughput: 9.0 tokens/s, Running: 7 reqs, Waiting: 6 reqs, GPU KV cache usage: 90.5%, Prefix cache hit rate: 0.0%
-(APIServer pid=15963) INFO 09-07 13:53:08 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 1.93, Accepted throughput: 4.30 tokens/s, Drafted throughput: 4.60 tokens/s, Accepted: 43 tokens, Drafted: 46 tokens, Per-position acceptance rate: 0.935, Avg Draft acceptance rate: 93.5%
-(EngineCore pid=15980) INFO 09-07 13:53:10 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=1.300ms, decode.d2h_sync=0.106ms, decode.gmm1_launch=1.845ms, decode.miss_handling=0.543ms, decode.prefetch=0.001ms, decode.total=3.802ms | expert cache hit rate: 0.974
-(APIServer pid=15963) INFO 09-07 13:53:18 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 6.9 tokens/s, Running: 6 reqs, Waiting: 6 reqs, GPU KV cache usage: 76.2%, Prefix cache hit rate: 0.0%
-(APIServer pid=15963) INFO 09-07 13:53:18 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 3.50 tokens/s, Drafted throughput: 3.50 tokens/s, Accepted: 35 tokens, Drafted: 35 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(EngineCore pid=15980) INFO 09-07 13:53:26 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=1.358ms, decode.d2h_sync=0.094ms, decode.gmm1_launch=1.596ms, decode.miss_handling=0.541ms, decode.prefetch=0.001ms, decode.total=3.596ms, stream.d2h_sync=7.545ms, stream.sched=0.156ms, stream.total=42.616ms, stream.wave_host=0.880ms, stream.wave_npu=41.576ms, xfer.mirror_event=0.482ms, xfer.nz_cast=0.057ms, xfer.scales=0.053ms, xfer.slot_copy=0.248ms, xfer.staging_h2d=0.061ms, xfer.victim=0.093ms | expert cache hit rate: 0.974
-(APIServer pid=15963) INFO 09-07 13:53:28 [loggers.py:271] Engine 000: Avg prompt throughput: 196.2 tokens/s, Avg generation throughput: 12.2 tokens/s, Running: 7 reqs, Waiting: 5 reqs, GPU KV cache usage: 88.9%, Prefix cache hit rate: 0.0%
-(APIServer pid=15963) INFO 09-07 13:53:28 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 1.98, Accepted throughput: 6.00 tokens/s, Drafted throughput: 6.10 tokens/s, Accepted: 60 tokens, Drafted: 61 tokens, Per-position acceptance rate: 0.984, Avg Draft acceptance rate: 98.4%
+1. prefill chunk 阻塞 decode：2048 token 的 chunk ≈ 61层 × 40ms ≈ 2.4s，期间 decode 停顿（所以 generation 只有 7-12 tok/s 而非理论值 ~40）。可试 max_num_batched_tokens 降到    
+  1024——单次 chunk 停顿减半、decode 交织更平滑（传输总量只多 ~10%，因为 chunk 间缓存是保留的）。
+  2. KV cache 硬顶：22,016 tokens = 3096 长度下 7 并发，压测 18 并发必然排队。在 slots=224 不可动的前提下，只剩两个旋钮：max-model-len 调小（如 2048 → 并发                       
+  ~10.7），或压测并发降到 ≤7 匹配实际容量。另外注意到启动日志 Available KV cache memory: 1.56 GiB (halved for workspace) —— 310P worker 把可用显存对半分给 workspace，如果这个    
+  halving 是 worker_310p.py 里可调的逻辑，值得看一眼是否能调比例（这是混合 mamba 模型的状态缓存需求，改动需谨慎）。
+                                                                                                                                                                                  
+  代码侧可继续的方向（优先级排序）                          
 
-
-
-
-(APIServer pid=17097) INFO 09-07 14:41:18 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 17 reqs, Waiting: 1 reqs, GPU KV cache usage: 61.7%, Prefix cache hit rate: 0.0%
-(EngineCore pid=17114) INFO 09-07 14:41:19 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): stream.d2h_sync=45.235ms, stream.sched=0.906ms, stream.total=1115.298ms, stream.wave_host=17.244ms, stream.wave_npu=1097.130ms, xfer.mirror_event=12.997ms, xfer.nz_cast=0.854ms, xfer.scales=1.674ms, xfer.slot_copy=8.018ms, xfer.staging_h2d=1.433ms, xfer.victim=1.680ms | expert cache hit rate: 0.774
-(APIServer pid=17097) INFO:     127.0.0.1:49752 - "POST /v1/chat/completions HTTP/1.1" 200 OK
-(APIServer pid=17097) INFO 09-07 14:41:48 [loggers.py:271] Engine 000: Avg prompt throughput: 207.0 tokens/s, Avg generation throughput: 2.9 tokens/s, Running: 17 reqs, Waiting: 1 reqs, GPU KV cache usage: 61.3%, Prefix cache hit rate: 0.0%
-(APIServer pid=17097) INFO 09-07 14:41:48 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 1.93, Accepted throughput: 0.35 tokens/s, Drafted throughput: 0.37 tokens/s, Accepted: 14 tokens, Drafted: 15 tokens, Per-position acceptance rate: 0.933, Avg Draft acceptance rate: 93.3%
-(APIServer pid=17097) INFO 09-07 14:41:58 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 17 reqs, Waiting: 1 reqs, GPU KV cache usage: 61.3%, Prefix cache hit rate: 0.0%
-(APIServer pid=17097) INFO 09-07 14:42:28 [loggers.py:271] Engine 000: Avg prompt throughput: 218.8 tokens/s, Avg generation throughput: 3.1 tokens/s, Running: 18 reqs, Waiting: 1 reqs, GPU KV cache usage: 64.9%, Prefix cache hit rate: 0.0%
-(APIServer pid=17097) INFO 09-07 14:42:28 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 0.37 tokens/s, Drafted throughput: 0.37 tokens/s, Accepted: 15 tokens, Drafted: 15 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(APIServer pid=17097) INFO 09-07 14:42:38 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 18 reqs, Waiting: 1 reqs, GPU KV cache usage: 64.9%, Prefix cache hit rate: 0.0%
-(APIServer pid=17097) INFO 09-07 14:43:08 [loggers.py:271] Engine 000: Avg prompt throughput: 195.7 tokens/s, Avg generation throughput: 3.3 tokens/s, Running: 19 reqs, Waiting: 1 reqs, GPU KV cache usage: 68.5%, Prefix cache hit rate: 0.0%
-(APIServer pid=17097) INFO 09-07 14:43:08 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 0.40 tokens/s, Drafted throughput: 0.40 tokens/s, Accepted: 16 tokens, Drafted: 16 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(APIServer pid=17097) INFO 09-07 14:43:18 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 19 reqs, Waiting: 1 reqs, GPU KV cache usage: 68.5%, Prefix cache hit rate: 0.0%
-(APIServer pid=17097) INFO 09-07 14:43:58 [loggers.py:271] Engine 000: Avg prompt throughput: 208.0 tokens/s, Avg generation throughput: 3.5 tokens/s, Running: 20 reqs, Waiting: 0 reqs, GPU KV cache usage: 72.1%, Prefix cache hit rate: 0.0%
-(APIServer pid=17097) INFO 09-07 14:43:58 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 2.00, Accepted throughput: 0.34 tokens/s, Drafted throughput: 0.34 tokens/s, Accepted: 17 tokens, Drafted: 17 tokens, Per-position acceptance rate: 1.000, Avg Draft acceptance rate: 100.0%
-(APIServer pid=17097) INFO 09-07 14:44:08 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 20 reqs, Waiting: 0 reqs, GPU KV cache usage: 72.1%, Prefix cache hit rate: 0.0%
-(EngineCore pid=17114) INFO 09-07 14:44:26 [runtime.py:64] HybriMoE phase timings (avg over 256 layer calls): decode.cpu_wait_combine=2.629ms, decode.d2h_sync=0.029ms, decode.gmm1_launch=0.639ms, decode.miss_handling=0.844ms, decode.prefetch=0.000ms, decode.total=4.143ms, stream.d2h_sync=24.857ms, stream.sched=0.569ms, stream.total=677.785ms, stream.wave_host=10.531ms, stream.wave_npu=666.673ms, xfer.mirror_event=7.872ms, xfer.nz_cast=0.551ms, xfer.scales=1.014ms, xfer.slot_copy=4.745ms, xfer.staging_h2d=0.897ms, xfer.victim=1.073ms | expert cache hit rate: 0.773
-(APIServer pid=17097) INFO 09-07 14:44:28 [loggers.py:271] Engine 000: Avg prompt throughput: 390.7 tokens/s, Avg generation throughput: 15.4 tokens/s, Running: 20 reqs, Waiting: 0 reqs, GPU KV cache usage: 72.1%, Prefix cache hit rate: 0.0%
-(APIServer pid=17097) INFO 09-07 14:44:28 [metrics.py:101] SpecDecoding metrics: Mean acceptance length: 1.97, Accepted throughput: 2.50 tokens/s, Drafted throughput: 2.57 tokens/s, Accepted: 75 tokens, Drafted: 77 tokens, Per-position acceptance rate: 0.974, Avg Draft acceptance rate: 97.4%
+  1. decode.gmm1_launch 1.5-1.8ms/层：每层 ~61 次发射累计 ~100ms/前向，是 decode 剩下的最大项。可做 MoE 发射路径瘦身（合并 remap 的几个小算子、减少 event 记录次数），收益约      
+  0.5ms/层；
+  2. prefill 尾部专家分流 CPU（按 token 数阈值）：粗算收益接近打平（省 ~12% 传输量 vs 弱 CPU 算力），暂不建议做；                                                                 
+  3. 若后续 CANN 升级使 swap_blocks_batch 可用，传输效率会有阶跃式提升，届时 prefill 地板直接下降。
+                                                                                                                                                                                  
+  建议下一步：slots 调回 224 + max_num_batched_tokens: 1024（如可配）+ 压测并发 ≤7，得到的指标就是这套硬件上 hybrimoe 图模式的真实水位。如果你确认 gmm1_launch                    
+  的瘦身值得做，我可以继续改。
