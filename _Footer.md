@@ -1,10 +1,110 @@
-{"question":"Where in England was Dame Judi Dench born?","question_id":"tc_3","question_source":"http://www.triviacountry.com/","entity_pages":{"doc_source":["TagMe","TagMe"],"filename":["England.txt","Judi_Dench.txt"],"title":["England","Judi Dench"],"wiki_context":["England is a country that is part of the United Kingdom.","Dame Judith Olivia \"Judi\" Dench"]},"search_results":{"description":[],"filename":[],"rank":[],"title":[],"url":[],"search_context":[]},"answer":{"aliases":["Park Grove (1895)","York UA","Yorkish","UN/LOCODE:GBYRK","York, UK","Eoforwic","Park Grove School","York Ham","The weather in York","City of York","York, England","York, Yorkshire","York ham","County Borough of York","YORK","Eoferwic","Park Grove Primary School","York, North Yorkshire","Yoisk","York","York (England)"],"normalized_aliases":["york yorkshire","eoferwic","park grove primary school","park grove school","weather in york","park grove 1895","eoforwic","county borough of york","york uk","un locode gbyrk","city of york","york england","york ua","york ham","york","yorkish","yoisk","york north yorkshire"],"matched_wiki_entity_name":"","normalized_matched_wiki_entity_name":"","normalized_value":"york","type":"WikipediaEntity","value":"York"}}
+from mmengine.config import read_base
+
+from ais_bench.benchmark.models import VLLMCustomAPIChat
+from ais_bench.benchmark.partitioners import NaivePartitioner
+from ais_bench.benchmark.runners.local import LocalRunner
+from ais_bench.benchmark.tasks import OpenICLApiInferTask
+from ais_bench.benchmark.openicl.icl_prompt_template import PromptTemplate
+from ais_bench.benchmark.openicl.icl_retriever import ZeroRetriever
+from ais_bench.benchmark.openicl.icl_inferencer import GenInferencer
+from ais_bench.benchmark.datasets import CustomDataset
+from ais_bench.benchmark.openicl.icl_evaluator import AccEvaluator
+
+with read_base():
+    from ais_bench.benchmark.configs.summarizers.example import summarizer
+
+datasets = [
+    dict(
+        abbr='hitqa',
+        type=CustomDataset,
+        path='./hitqa_flat.jsonl',          # 预处理后的数据集, 改成实际绝对路径
+        reader_cfg=dict(
+            input_columns=['question', 'context'],
+            output_column='answer',
+            # test_range='[0:500]',         # 调试时可先抽样 500 条
+        ),
+        infer_cfg=dict(
+            prompt_template=dict(
+                type=PromptTemplate,
+                template=dict(
+                    round=[
+                        dict(
+                            role='HUMAN',
+                            prompt=(
+                                'Answer the question based on the given passages. '
+                                'Only give me the answer and do not output any other words.\n\n'
+                                'Passages:\n{context}\n\n'
+                                'Question: {question}\nAnswer:'
+                            ),
+                        ),
+                    ],
+                ),
+            ),
+            retriever=dict(type=ZeroRetriever),
+            inferencer=dict(type=GenInferencer),
+        ),
+        eval_cfg=dict(
+            evaluator=dict(type=AccEvaluator),
+            pred_role='BOT',
+        ),
+    )
+]
+
+models = [
+    dict(
+        attr='service',
+        type=VLLMCustomAPIChat,
+        abbr='qwen3-8-27b-vllm-chat',
+        path='/models/Qwen3.8-27B',      # 权重路径(tokenizer用), 改成实际路径
+        model='qwen3-27b',               # 与 vllm serve 的 --served-model-name 一致
+        request_rate=0,
+        retry=2,
+        host_ip='127.0.0.1',
+        host_port=8080,
+        max_out_len=512,
+        batch_size=16,
+        generation_kwargs=dict(
+            temperature=0,               # 精度评测用贪心, 保证可复现
+            top_p=1.0,
+            # 若为 thinking 版模型且服务支持, 可关思考:
+            # chat_template_kwargs=dict(enable_thinking=False),
+        ),
+    )
+]
+
+infer = dict(
+    partitioner=dict(type=NaivePartitioner),
+    runner=dict(
+        type=LocalRunner,
+        max_num_workers=4,
+        task=dict(type=OpenICLApiInferTask),
+    ),
+)
+
+work_dir = 'outputs/hitqa_qwen3_27b/'
 
 
 
+import json
 
-{"document": "National Archives NEWLINE_CHAR NEWLINE_CHAR Yes, it’s that time again, folks. It’s the first Friday of the month, when for one ever-so-brief moment the interests of Wall Street, Washington and Main Street are all aligned on one thing: Jobs. NEWLINE_CHAR NEWLINE_CHAR A fresh update on the U.S. employment situation for January hits the wires at 8:30 a.m. New York time offering one of the most important snapshots on how the economy fared during the previous month. Expectations are for 203,000 new jobs to be created, according to economists polled by Dow Jones Newswires, compared to 227,000 jobs added in February. The unemployment rate is expected to hold steady at 8.3%. NEWLINE_CHAR NEWLINE_CHAR Here at MarketBeat HQ, we’ll be offering color commentary before and after the data crosses the wires. Feel free to weigh-in yourself, via the comments section. And while you’re here, why don’t you sign up to follow us on Twitter. NEWLINE_CHAR NEWLINE_CHAR Enjoy the show. ||||| Employers pulled back sharply on hiring last month, a reminder that the U.S. economy may not be growing fast enough to sustain robust job growth. The unemployment rate dipped, but mostly because more Americans stopped looking for work. NEWLINE_CHAR NEWLINE_CHAR The Labor Department says the economy added 120,000 jobs in March, down from more than 200,000 in each of the previous three months. NEWLINE_CHAR NEWLINE_CHAR The unemployment rate fell to 8.2 percent, the lowest since January 2009. The rate dropped because fewer people searched for jobs. The official unemployment tally only includes those seeking work. NEWLINE_CHAR NEWLINE_CHAR The economy has added 858,000 jobs since December _ the best four months of hiring in two years. But Federal Reserve Chairman Ben Bernanke has cautioned that the current hiring pace is unlikely to continue without more consumer spending.", "summary": "– The unemployment rate dropped to 8.2% last month, but the economy only added 120,000 jobs, when 203,000 new jobs had been predicted, according to today's jobs report. Reaction on the Wall Street Journal's MarketBeat Blog was swift: \"Woah!!! Bad number.\" The unemployment rate, however, is better news; it had been expected to hold steady at 8.3%. But the AP notes that the dip is mostly due to more Americans giving up on seeking employment."}
-{"document": "LOS ANGELES (AP) — In her first interview since the NBA banned her estranged husband, Shelly Sterling says she will fight to keep her share of the Los Angeles Clippers and plans one day to divorce Donald Sterling. NEWLINE_CHAR NEWLINE_CHAR (Click Prev or Next to continue viewing images.) NEWLINE_CHAR NEWLINE_CHAR ADVERTISEMENT (Click Prev or Next to continue viewing images.) NEWLINE_CHAR NEWLINE_CHAR Los Angeles Clippers co-owner Shelly Sterling, below, watches the Clippers play the Oklahoma City Thunder along with her attorney, Pierce O'Donnell, in the first half of Game 3 of the Western Conference... (Associated Press) NEWLINE_CHAR NEWLINE_CHAR Shelly Sterling spoke to Barbara Walters, and ABC News posted a short story with excerpts from the conversation Sunday. NEWLINE_CHAR NEWLINE_CHAR NBA Commissioner Adam Silver has banned Donald Sterling for making racist comments and urged owners to force Sterling to sell the team. Silver added that no decisions had been made about the rest of Sterling's family. NEWLINE_CHAR NEWLINE_CHAR According to ABC's story, Shelly Sterling told Walters: \"I will fight that decision.\" NEWLINE_CHAR NEWLINE_CHAR Sterling also said that she \"eventually\" will divorce her husband, and that she hadn't yet done so due to financial considerations. ||||| Shelly Sterling said today that \"eventually, I am going to\" divorce her estranged husband, Donald Sterling, and if the NBA tries to force her to sell her half of the Los Angeles Clippers, she would \"absolutely\" fight to keep her stake in the team. NEWLINE_CHAR NEWLINE_CHAR \"I will fight that decision,\" she told ABC News' Barbara Walters today in an exclusive interview. \"To be honest with you, I'm wondering if a wife of one of the owners, and there's 30 owners, did something like that, said those racial slurs, would they oust the husband? Or would they leave the husband in?\" NEWLINE_CHAR NEWLINE_CHAR Sterling added that the Clippers franchise is her \"passion\" and \"legacy to my family.\" NEWLINE_CHAR NEWLINE_CHAR \"I've been with the team for 33 years, through the good times and the bad times,\" she added. NEWLINE_CHAR NEWLINE_CHAR These comments come nearly two weeks after NBA Commissioner Adam Silver announced a lifetime ban and a $2.5 million fine for Donald Sterling on April 29, following racist comments from the 80-year-old, which were caught on tape and released to the media. NEWLINE_CHAR NEWLINE_CHAR Read: Barbara Walters' Exclusive Interview With V. Stiviano NEWLINE_CHAR NEWLINE_CHAR Being estranged from her husband, Shelly Sterling said she would \"have to accept\" whatever punishment the NBA handed down to him, but that her stake in the team should be separate. NEWLINE_CHAR NEWLINE_CHAR \"I was shocked by what he said. And -- well, I guess whatever their decision is -- we have to live with it,\" she said. \"But I don't know why I should be punished for what his actions were.\" NEWLINE_CHAR NEWLINE_CHAR An NBA spokesman said this evening that league rules would not allow her tol hold on to her share. NEWLINE_CHAR NEWLINE_CHAR \"Under the NBA Constitution, if a controlling owner's interest is terminated by a 3/4 vote, all other team owners' interests are automatically terminated as well,\" NBA spokesman Mike Bass said. \"It doesn't matter whether the owners are related as is the case here. These are the rules to which all NBA owners agreed to as a condition of owning their team.\" NEWLINE_CHAR NEWLINE_CHAR Sherry Sterling's lawyer, Pierce O'Donnell, disputed the league's reading of its constitution. NEWLINE_CHAR NEWLINE_CHAR \"We do not agree with the league's self-serving interpretation of its constitution, its application to Shelly Sterling or its validity under these unique circumstances,\" O'Donnell said in a statement released this evening in reposnse the NBA. \"We live in a nation of laws. California law and the United States Constitution trump any such interpretation.\" NEWLINE_CHAR NEWLINE_CHAR If the league decides to force Donald Sterling to sell his half of the team, Shelly Sterling doesn't know what he will do, but the possibility of him transferring full ownership to her is something she \"would love him to\" consider. NEWLINE_CHAR NEWLINE_CHAR Related: NBA Bans Clippers Owner Donald Sterling For Life NEWLINE_CHAR NEWLINE_CHAR \"I haven't discussed it with him or talked to him about it,\" she said. NEWLINE_CHAR NEWLINE_CHAR The lack of communication between Rochelle and Donald Sterling led Walters to question whether she plans to file for divorce. NEWLINE_CHAR NEWLINE_CHAR \"For the last 20 years, I've been seeing attorneys for a divorce,\" she said, laughing. \"In fact, I have here-- I just filed-- I was going to file the petition. I signed the petition for a divorce. And it came to almost being filed. And then, my financial advisor and my attorney said to me, 'Not now.'\" NEWLINE_CHAR NEWLINE_CHAR Sterling added that she thinks the stalling of the divorce stems from \"financial arrangements.\" NEWLINE_CHAR NEWLINE_CHAR But she said \"Eventually, I'm going to.\" NEWLINE_CHAR NEWLINE_CHAR She also told Walters she thinks her estranged husband is suffering from \"the onset of dementia.\" NEWLINE_CHAR NEWLINE_CHAR Since Donald Sterling's ban, several celebrities have said they would be willing to buy the team from Sterling, including Oprah Winfrey and Magic Johnson. Sterling remains the owner, though his ban means he can have nothing to do with running the team and can't attend any games. NEWLINE_CHAR NEWLINE_CHAR Silver announced Friday that former Citigroup chairman and former Time Warner chairman Richard Parsons has been named interim CEO of the team, but nothing concrete in terms of ownership or whether Sterling will be forced to sell the team. Parsons will now take over the basic daily operations for the team and oversee the team's president. NEWLINE_CHAR NEWLINE_CHAR Read: What You Need to Know This Week About Donald Sterling NEWLINE_CHAR NEWLINE_CHAR ABC News contacted Donald Sterling for comment on his wife's interview, but he declined.", "summary": "– Shelly Sterling plans \"eventually\" to divorce her estranged husband Donald, she tells Barbara Walters at ABC News. As for her stake in the Los Angeles Clippers, she plans to keep it, the AP notes. Sterling says she would \"absolutely\" fight any NBA decision to force her to sell the team. The team is her \"legacy\" to her family, she says. \"To be honest with you, I'm wondering if a wife of one of the owners … said those racial slurs, would they oust the husband? Or would they leave the husband in?\""}
+SRC = "hitqa.jsonl"          # 原始数据集路径
+DST = "hitqa_flat.jsonl"     # 输出路径
 
 
-{"report":"Enacted on March 23, 2010, PPACA involves major health care stakeholders","summary":"PPACA is a significant effort for IRS"}
+def flatten_context(ctx: dict) -> str:
+    parts = []
+    for title, sents in zip(ctx["title"], ctx["sentences"]):
+        parts.append(title + ": " + "".join(sents).strip())
+    return "\n".join(parts)
+
+
+with open(SRC, encoding="utf-8") as f, open(DST, "w", encoding="utf-8") as g:
+    for line in f:
+        item = json.loads(line)
+        g.write(json.dumps({
+            "question": item["question"],
+            "answer": item["answer"],
+            "context": flatten_context(item["context"]),
+        }, ensure_ascii=False) + "\n")
+
+print(f"done -> {DST}")
