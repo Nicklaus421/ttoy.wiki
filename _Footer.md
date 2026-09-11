@@ -18,7 +18,6 @@ with read_base():
     from ais_bench.benchmark.configs.summarizers.example import summarizer
     from ais_bench.benchmark.configs.models.vllm_api.vllm_api_general_chat import models as vllm_api_general_chat
 
-
 class RougeEvaluator(BaseEvaluator):
 
     def __init__(self, rouge_types=('rouge1', 'rouge2', 'rougeL')):
@@ -153,3 +152,41 @@ infer = dict(
 )
 
 work_dir = 'outputs/summ_qa_qwen3_27b/'
+
+
+
+
+Traceback (most recent call last):
+  File "/workspace/benchmark-3.1-20260119-master/ais_bench/benchmark/cli/config_manager.py", line 175, in _get_config_from_arg
+    config = Config.fromfile(self.args.config, format_python_code=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/mmengine/config/config.py", line 494, in fromfile
+    raise e
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/mmengine/config/config.py", line 492, in fromfile
+    cfg_dict, imported_names = Config._parse_lazy_import(filename)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/mmengine/config/config.py", line 1109, in _parse_lazy_import
+    exec(
+  File "ais_bench/configs/api_examples/custom_summ_qa.py", line 21, in <module>
+    class RougeEvaluator(BaseEvaluator):
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/mmengine/config/lazy.py", line 205, in __call__
+    raise RuntimeError()
+RuntimeError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/python3.12.13/bin/ais_bench", line 6, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/workspace/benchmark-3.1-20260119-master/ais_bench/benchmark/cli/main.py", line 6, in main
+    task_manager.run()
+  File "/workspace/benchmark-3.1-20260119-master/ais_bench/benchmark/cli/task_manager.py", line 35, in run
+    cfg = self.config_manager.load_config(self.workflow)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/benchmark-3.1-20260119-master/ais_bench/benchmark/cli/config_manager.py", line 101, in load_config
+    self.cfg = self._get_config_from_arg()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/benchmark-3.1-20260119-master/ais_bench/benchmark/cli/config_manager.py", line 177, in _get_config_from_arg
+    raise AISBenchConfigError(TMAN_CODES.INVAILD_SYNTAX_IN_CFG_CONTENT, f'Config file {self.args.config} contain invaild syntax: {e}')
+ais_bench.benchmark.utils.logging.exceptions.AISBenchConfigError: [TMAN-CFG-001]invaild syntax in config content. Config file ais_bench/configs/api_examples/custom_summ_qa.py contain invaild syntax:  | Visit https://ais-bench-benchmark-rf.readthedocs.io/zh-cn/latest/faqs/error_codes.html#tman-cfg-001 for further help.
