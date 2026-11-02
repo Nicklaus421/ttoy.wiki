@@ -1,15 +1,14 @@
-VLLM_ASCEND_SPARSE_PREFIX_CACHE_BUDGET_GB=4.0
-VLLM_ASCEND_SPARSE_PREFIX_CACHE_NUM_CHECKPOINTS=32
+VLLM_ASCEND_SPARSE_PREFIX_CACHE_NUM_CHECKPOINTS=16
 VLLM_ASCEND_SPARSE_PREFIX_CACHE_ENABLED=1
 VLLM_ASCEND_SPARSE_PREFIX_CACHE_STRATEGY=hist_exp_decay
 VLLM_ASCEND_SPARSE_PREFIX_CACHE_WARMUP_REQUESTS=200
 
-(APIServer pid=282901) INFO 11-01 08:13:02 [loggers.py:271] Engine 000: Avg prompt throughput: 6787.0 tokens/s, Avg generation throughput: 29.8 tokens/s, Running: 20 reqs, Waiting: 12 reqs, GPU KV cache usage: 91.4%, Prefix cache hit rate: 0.5%
-(EngineCore pid=282931) INFO 11-01 08:13:12 [patch_kv_cache_coordinator.py:260] Sparse prefix cache: warmup complete (200 observations, 2 non-empty bins, max overlap depth 31488 tokens).
-(APIServer pid=282901) INFO 11-01 08:13:12 [loggers.py:271] Engine 000: Avg prompt throughput: 9878.1 tokens/s, Avg generation throughput: 35.2 tokens/s, Running: 21 reqs, Waiting: 11 reqs, GPU KV cache usage: 99.2%, Prefix cache hit rate: 0.5%
-(APIServer pid=282901) INFO 11-01 08:13:22 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 21 reqs, Waiting: 11 reqs, GPU KV cache usage: 99.2%, Prefix cache hit rate: 0.5%
-(EngineCore pid=282931) INFO 11-01 08:14:33 [patch_kv_cache_coordinator.py:284] Sparse prefix cache: solved DP placement after 200 observations (32 checkpoints: [976, 1952, 2928, 3920, 4912, 5888, 6880, 7856, 8848, 9824, 10800, 11776, 12768, 13760, 14736, 15712, 16688, 17664, 18640, 19632, 20624, 21600, 22592, 23584, 24576, 25568, 26560, 27552, 28528, 29520, 30496, 31488]).
-(APIServer pid=282901) INFO 11-01 08:14:42 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 199.3 tokens/s, Running: 21 reqs, Waiting: 11 reqs, GPU KV cache usage: 99.4%, Prefix cache hit rate: 0.3%
-(APIServer pid=282901) INFO 11-01 08:14:52 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 104.0 tokens/s, Running: 21 reqs, Waiting: 11 reqs, GPU KV cache usage: 99.4%, Prefix cache hit rate: 0.3%
-(APIServer pid=282901) INFO 11-01 08:23:52 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 360.0 tokens/s, Running: 20 reqs, Waiting: 12 reqs, GPU KV cache usage: 95.7%, Prefix cache hit rate: 0.0%
-(APIServer pid=282901) INFO 11-01 08:24:02 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 357.9 tokens/s, Running: 20 reqs, Waiting: 12 reqs, GPU KV cache usage: 95.9%, Prefix cache hit rate: 0.0%
+(APIServer pid=7225) INFO 11-02 06:35:40 [loggers.py:271] Engine 000: Avg prompt throughput: 6663.1 tokens/s, Avg generation throughput: 16.2 tokens/s, Running: 11 reqs, Waiting: 21 reqs, GPU KV cache usage: 50.6%, Prefix cache hit rate: 1.0%
+(EngineCore pid=7255) INFO 11-02 06:35:41 [patch_kv_cache_coordinator.py:260] Sparse prefix cache: warmup complete (100 observations, 2 non-empty bins, max overlap depth 31488 tokens).
+(APIServer pid=7225) INFO 11-02 06:35:50 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 2.0 tokens/s, Running: 11 reqs, Waiting: 21 reqs, GPU KV cache usage: 51.6%, Prefix cache hit rate: 1.0%
+(APIServer pid=7225) INFO 11-02 06:36:00 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 11 reqs, Waiting: 21 reqs, GPU KV cache usage: 51.6%, Prefix cache hit rate: 1.0%
+(EngineCore pid=7255) INFO 11-02 06:36:19 [patch_kv_cache_coordinator.py:284] Sparse prefix cache: solved DP placement after 100 observations (16 checkpoints: [1968, 3936, 5904, 7872, 9840, 11808, 13776, 15744, 17712, 19680, 21648, 23616, 25584, 27552, 29520, 31488]).
+(APIServer pid=7225) INFO 11-02 06:36:20 [loggers.py:271] Engine 000: Avg prompt throughput: 3401.1 tokens/s, Avg generation throughput: 3.1 tokens/s, Running: 12 reqs, Waiting: 20 reqs, GPU KV cache usage: 53.5%, Prefix cache hit rate: 0.9%
+(APIServer pid=7225) INFO 11-02 06:36:30 [loggers.py:271] Engine 000: Avg prompt throughput: 6970.2 tokens/s, Avg generation throughput: 20.9 tokens/s, Running: 14 reqs, Waiting: 18 reqs, GPU KV cache usage: 63.2%, Prefix cache hit rate: 0.8%
+(APIServer pid=7225) INFO 11-02 06:43:00 [loggers.py:271] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 338.0 tokens/s, Running: 21 reqs, Waiting: 11 reqs, GPU KV cache usage: 98.7%, Prefix cache hit rate: 0.0%
+
