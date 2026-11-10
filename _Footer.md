@@ -1,39 +1,34 @@
-Traceback (most recent call last):
-  File "/usr/local/python3.12.13/bin/vllm", line 6, in <module>
-    sys.exit(main())
-             ^^^^^^
-  File "/vllm-workspace/vllm/vllm/entrypoints/cli/main.py", line 88, in main
-    cmd.subparser_init(subparsers).set_defaults(dispatch_function=cmd.cmd)
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/vllm-workspace/vllm/vllm/entrypoints/cli/serve.py", line 164, in subparser_init
-    serve_parser = make_arg_parser(serve_parser)
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/vllm-workspace/vllm/vllm/entrypoints/openai/cli_args.py", line 382, in make_arg_parser
-    parser = AsyncEngineArgs.add_cli_args(parser)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/vllm-workspace/vllm/vllm/engine/arg_utils.py", line 2597, in add_cli_args
-    current_platform.pre_register_and_update(parser)
-  File "/vllm-workspace/vllm-ascend/vllm_ascend/platform.py", line 200, in pre_register_and_update
-    from vllm_ascend.quantization import AscendCompressedTensorsConfig, AscendFp8Config, AscendModelSlimConfig  # noqa: F401
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/__init__.py", line 40, in __getattr__
-    from .compressed_tensors_config import AscendCompressedTensorsConfig
-  File "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/compressed_tensors_config.py", line 37, in <module>
-    from .methods import AscendLinearScheme, AscendMoEScheme
-  File "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/methods/__init__.py", line 36, in <module>
-    from .fp8 import AscendW4A8MXFPDSDynamicFusedMoEMethod, AscendW8A8MXFP8DSDynamicLinearMethod
-  File "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/methods/fp8.py", line 26, in <module>
-    from .w4a8_mxfp4 import AscendW4A8MXFPDynamicFusedMoEMethod
-  File "/vllm-workspace/vllm-ascend/vllm_ascend/quantization/methods/w4a8_mxfp4.py", line 33, in <module>
-    from vllm_ascend.ops.fused_moe.experts_selector import select_experts
-  File "/vllm-workspace/vllm-ascend/vllm_ascend/ops/fused_moe/experts_selector.py", line 25, in <module>
-    from vllm_ascend.device.device_op import DeviceOperator
-  File "/vllm-workspace/vllm-ascend/vllm_ascend/device/device_op.py", line 32, in <module>
-    from vllm_ascend.ops.triton.fla.chunk_scaled_dot_kkt import chunk_scaled_dot_kkt_fwd_kernel
-  File "/vllm-workspace/vllm-ascend/vllm_ascend/ops/__init__.py", line 21, in <module>
-    import vllm_ascend.ops.fused_moe.fused_moe  # noqa
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/vllm-workspace/vllm-ascend/vllm_ascend/ops/fused_moe/fused_moe.py", line 41, in <module>
-    from vllm_ascend.ops.fused_moe.experts_selector import select_experts, zero_experts_compute
-ImportError: cannot import name 'select_experts' from partially initialized module 'vllm_ascend.ops.fused_moe.experts_selector' (most likely due to a circular import) (/vllm-workspace/vllm-ascend/vllm_ascend/ops/fused_moe/experts_selector.py)
-[ERROR] 2026-11-06-09:06:26 (PID:14810, Device:-1, RankID:-1) ERR99999 UNKNOWN applicaiton exception
+VLLM_ASCEND_SPARSE_PREFIX_CACHE_NUM_CHECKPOINTS=64
+VLLM_ASCEND_SPARSE_PREFIX_CACHE_ENABLED=1
+VLLM_ASCEND_SPARSE_PREFIX_CACHE_STRATEGY=hist_exp_decay
+VLLM_ASCEND_SPARSE_PREFIX_CACHE_WARMUP_REQUESTS=13
+(APIServer pid=78021) WARNING 11-10 09:09:41 [envs.py:2088] Unknown vLLM environment variable detected: VLLM_ASCEND_SPARSE_PREFIX_CACHE_NUM_CHECKPOINTS
+(APIServer pid=78021) WARNING 11-10 09:09:41 [envs.py:2088] Unknown vLLM environment variable detected: VLLM_ASCEND_SPARSE_PREFIX_CACHE_ENABLED
+(APIServer pid=78021) WARNING 11-10 09:09:41 [envs.py:2088] Unknown vLLM environment variable detected: VLLM_ASCEND_SPARSE_PREFIX_CACHE_STRATEGY
+(APIServer pid=78021) WARNING 11-10 09:09:41 [envs.py:2088] Unknown vLLM environment variable detected: VLLM_ASCEND_SPARSE_PREFIX_CACHE_WARMUP_REQUESTS
+
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321] Compiling model again due to a load failure from /root/.cache/vllm/torch_compile_cache/torch_aot_compile/b21d73b6ec1e272d384219a1c77e701c39af075661f3fb12fe1cec489d1318bc/rank_2_0/model, reason: While executing %triton_kernel_wrapper_mutation : [num_users=0] = call_function[target=torch.ops.higher_order.triton_kernel_wrapper_mutation](args = (), kwargs = {kernel_idx: 0, constant_args_idx: 0, grid: [(%floordiv, 1, 1)], tma_descriptor_metadata: {}, kwargs: {X: %reshape_3, Y: %empty_like_1, W: %contiguous_2, Z: %reshape_4, Rstd: %empty, M: %mul}})
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321] Original traceback:
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]   File "/vllm-workspace/vllm/vllm/model_executor/models/qwen3_next.py", line 528, in forward
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]     hidden_states, residual = layer(
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]   File "/vllm-workspace/vllm-ascend/vllm_ascend/patch/worker/patch_qwen3_5.py", line 115, in forward
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]     self.linear_attn(
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]   File "/vllm-workspace/vllm-ascend/vllm_ascend/ops/gdn.py", line 141, in forward
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]     core_attn_out = self.norm(core_attn_out, z)
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]   File "/vllm-workspace/vllm/vllm/model_executor/custom_op.py", line 136, in forward
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]     return self._forward_method(*args, **kwargs)
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]   File "/vllm-workspace/vllm-ascend/vllm_ascend/ops/layernorm.py", line 201, in forward_oot
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]     return LayerNormFn.apply(x, self.weight, self.bias, z, self.eps, self.group_size, self.norm_before_gate, True)
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]   File "/vllm-workspace/vllm-ascend/vllm_ascend/ops/layernorm.py", line 143, in forward
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]     y, mean, rstd = layer_norm_fwd_npu(
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]   File "/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/layernorm_gated.py", line 148, in layer_norm_fwd_npu
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]     _layer_norm_fwd_1pass_kernel_npu[grid](
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/triton/runtime/jit.py", line 333, in <lambda>
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]     return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 386, in run
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]     return self.fn.run(*args, **kwargs)
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]   File "/usr/local/python3.12.13/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 386, in run
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321]     return self.fn.run(*args, **kwargs)
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321] 
+(Worker_TP2 pid=78102) WARNING 11-10 09:11:32 [decorators.py:321] Use tlparse to see full graph. (https://github.com/pytorch/tlparse?tab=readme-ov-file#tlparse-parse-structured-pt2-logs)
+(Worker_TP3 pid=78103) WARNING 11-10 09:11:32 [decorators.py:321] Compiling model again due to a load failure from /root/.cache/vllm/torch_compile_cache/torch_aot_compile/b21d73b6ec1e272d384219a1c77e701c39af075661f3fb12fe1cec489d1318bc/rank_3_0/model, reason: While executing %triton_kernel_wrapper_mutation : [num_users=0] = call_function[target=torch.ops.higher_order.triton_kernel_wrapper_mutation](args = (), kwargs = {kernel_idx: 0, constant_args_idx: 0, grid: [(%floordiv, 1, 1)], tma_descriptor_metadata: {}, kwargs: {X: %reshape_3, Y: %empty_like_1, W: %contiguous_2, Z: %reshape_4, Rstd: %empty, M: %mul}})
