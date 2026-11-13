@@ -1,6 +1,31 @@
-VLLM_ASCEND_SPARSE_PREFIX_CACHE_NUM_CHECKPOINTS=64
 VLLM_ASCEND_SPARSE_PREFIX_CACHE_ENABLED=1
 VLLM_ASCEND_SPARSE_PREFIX_CACHE_STRATEGY=fixed_interval
-VLLM_ASCEND_SPARSE_PREFIX_CACHE_WARMUP_REQUESTS=32
 
-vllm serve /softwarePlatform/models_directory/Qwen3.8-27B --served-model-name qwen3.8 --host 0.0.0.0 --port 8011 --data-parallel-size 1 --tensor-parallel-size 4 --max-model-len 262144 --max-num-batched-tokens 4096 --max-num-seqs 128 --gpu-memory-utilization 0.9 --enable-prefix-caching --compilation-config '{"cudagraph_capture_sizes":[1,4,8,12,16,24,32,48,56,64,72,84,96,108,112,128,160,172,196,200,212,232,272,288,312,328,344,360,384,400,416,432,448,480,512],"cudagraph_mode":"FULL_DECODE_ONLY"}' --generation-config vllm --trust-remote-code --async-scheduling --mm-processor-cache-gb 0 --mamba-cache-dtype bfloat16 --mamba-ssm-cache-dtype bfloat16
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368] EngineCore encountered a fatal error.
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368] Traceback (most recent call last):
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 1352, in run_engine_core
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]     engine_core.run_busy_loop()
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]   File "/vllm-workspace/vllm/vllm/v1/fault_tolerance/engine_core_sentinel.py", line 179, in run_with_fault_tolerance
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]     busy_loop_func(self)
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 1411, in run_busy_loop
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]     self._process_engine_step()
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 1464, in _process_engine_step
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]     outputs, model_executed = self.step_fn()
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]                               ^^^^^^^^^^^^^^
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]   File "/vllm-workspace/vllm/vllm/v1/engine/core.py", line 658, in step_with_batch_queue
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]     scheduler_output = self.scheduler.schedule(self._should_throttle_prefills())
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]   File "/vllm-workspace/vllm-ascend/vllm_ascend/patch/platform/patch_balance_schedule.py", line 165, in schedule
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]     return super().schedule(throttle_prefills)
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]   File "/vllm-workspace/vllm/vllm/v1/core/sched/scheduler.py", line 925, in schedule
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]     ) = self._get_local_prefix_cache_hit(request)
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]   File "/vllm-workspace/vllm/vllm/v1/core/sched/scheduler.py", line 536, in _get_local_prefix_cache_hit
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]     self.kv_cache_manager.get_computed_blocks(request)
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]   File "/vllm-workspace/vllm/vllm/v1/core/kv_cache_manager.py", line 297, in get_computed_blocks
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]     self.coordinator.find_longest_cache_hit(
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]   File "/workspace/vllm-ascend-sparsepc-plugin-main/src/vllm_ascend_sparse_pc/patch.py", line 244, in find_longest_cache_hit
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]     for idx, (spec, group_ids, manager_cls) in enumerate(
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=10312) ERROR 11-13 01:47:47 [core.py:1368] ValueError: too many values to unpack (expected 3)
